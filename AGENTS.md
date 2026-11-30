@@ -753,6 +753,17 @@ side-nav entry (`needsChurch`) show only with one church in scope:
 platform staff on All churches see neither, and `/app/live` there says to
 choose a church.
 
+**"Live now" pops up for a member when their service opens**
+(`live-service-prompt.tsx`, in the app layout): the notification only
+says it opened, so a card over whatever page they are on offers **Check
+in** (to `/app/live`) or **Not now**. The layout already reads a member's
+services from `/attendance/check-in/open`; those not checked into feed
+the card, and the top-bar button's refresh on `service.opened` brings it
+up mid-visit. Dismissed services are kept in `sessionStorage` (read as
+an external store, so the server renders nothing), it never shows on
+Live service itself, and leaders (who read sessions, not
+`check-in/open`) get the On air button instead.
+
 **Today and coming up** on `/app/live` lists the next fortnight of
 published events from the start of today in the church's own time zone,
 today's highlighted. A whole-church or branch event today carries **Go

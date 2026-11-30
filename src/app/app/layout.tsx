@@ -7,6 +7,7 @@ import { ProfileCompletionPrompt } from "@/components/profile-completion";
 import { AppNav } from "@/components/app-nav";
 import { MobileNav } from "@/components/mobile-nav";
 import { AppTopbar } from "@/components/app-topbar";
+import { LiveServicePrompt, type PromptService } from "@/components/live-service-prompt";
 import { Toaster } from "@/components/toaster";
 import { canRead, readable } from "@/lib/access";
 import { api } from "@/lib/api";
@@ -55,6 +56,14 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   ]);
   if (churchRead?.ok) churchName = churchRead.data.name;
   else if (!churchId && !me.is_platform_staff && me.churches?.length === 1) churchName = me.churches[0].name;
+  // A member's services not yet checked into: the "Live now" pop-up.
+  // Leaders read sessions instead, and have the On air button.
+  const DAYS: Record<string, string> = { sunday: "Sunday", monday: "Monday", tuesday: "Tuesday", wednesday: "Wednesday", thursday: "Thursday", friday: "Friday", saturday: "Saturday" };
+  const promptServices: PromptService[] = airRead?.ok && Array.isArray(airRead.data)
+    ? airRead.data
+        .filter((s) => !s.checked_in && stillOpen(s.closes_at))
+        .map((s) => ({ id: s.id, label: `${DAYS[s.service_day] ?? "Today’s"} service · ${s.branch_name ?? "Whole church"}` }))
+    : [];
   const onAir = !airRead?.ok
     ? 0
     : Array.isArray(airRead.data)
@@ -131,6 +140,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             sheet of paper rather than a panel bolted to a rail. */}
         <div className="page-pad min-w-0 flex-1"><ProfileCompletionPrompt profile={me.profile_completion} />{children}</div>
       </div>
+      {promptServices.length > 0 && <LiveServicePrompt services={promptServices} />}
       <Toaster />
     </div>
   );
