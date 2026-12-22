@@ -13,8 +13,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 The product was called Chapl until December 2026. Everything a person
 reads says Christli; identifiers keep the `chapl` prefix on purpose,
 because renaming them would sign everyone out or lose what devices have
-saved: the cookies (`chapl_token`, `chapl_church`), storage keys
-(`chaplDeck:`, `chaplLivePromptSeen`, …), window events (`chapl:live`,
+saved: the cookies (`chapl_token`, `chapl_church`, `chapl_consent`, …),
+storage keys (`chaplDeck:`, `chaplConsent`, …), window events (`chapl:live`,
 `chapl:scroll-lock`, …), cache tags (`chapl:church:`), `CHAPL_API_URL`,
 the package, folder and repository names, and the API's own paths.
 
@@ -1031,6 +1031,84 @@ through `lib/site.ts` by the layout's metadata, `robots.ts` and
 - **Previews and home screens**: `opengraph-image.tsx` and
   `apple-icon.tsx` draw the mark with `next/og`; `manifest.ts` opens a
   pinned site on `/app`.
+
+## Cookie consent and your data
+
+**Two things are asked about, and nothing else.** Everything else the
+site stores is strictly necessary (the sign-in, church and pending-email
+cookies, display settings somebody chose). The two that reach a third
+party are sermon videos (YouTube's privacy-enhanced player) and branch
+maps (OpenFreeMap tiles). `lib/consent.ts` holds the record and is not a
+client module, so a server page can read it; `components/consent.tsx`
+holds the banner, the settings dialog and the gates.
+
+- **The banner shows once**, after paint, as a floating band (ringed dot
+  on its top edge, hairline, no shadow). **Accept all and Reject all are
+  the same button side by side**: a "no" harder to find than a "yes" is
+  not consent in the EU. Choose opens a native `<dialog>` with a switch
+  per purpose (`deck-switch`).
+- **The choice is kept twice**, as the owner asked: the `chapl_consent`
+  cookie (readable by the server, 12 months) and `chaplConsent` in local
+  storage; each restores the other. It lapses after a year, and bumping
+  `CONSENT_VERSION` asks everyone again: do that whenever a purpose is
+  added.
+- **Global Privacy Control is answered, not asked**: both purposes off,
+  marked `gpc`, still switchable in the settings.
+- **Gates, not promises**: `VideoEmbed` draws a dot field and a violet
+  play button and loads nothing from YouTube until it is pressed or
+  videos are allowed; `MapGate` keeps the server-drawn branch field until
+  maps are allowed. Pages that draw them pass the cookie in
+  (`consentCookie()`) so the first paint is already right.
+- **Anybody can change their mind**: `CookieSettingsButton` is in the
+  site footer, under every signed-out page, on the account page and in
+  the privacy policy. The banner is hidden on the presentation screen.
+- **A new third party is a new purpose**: add it to `Consent`, the
+  settings dialog, a gate and the privacy policy's cookie list, and bump
+  the version. An analytics script without a purpose and a gate is a
+  breach.
+
+**Your data** on the account page: **Download my data** is
+`/app/account/export`, which streams `GET /users/me/export` (API
+`services/data_export.py`, which walks every table that points at a user,
+as account deletion does, and leaves out credentials and a leader's
+pastoral notes) as a file; **Delete account** posts the password and the
+word "delete" to `POST /auth/me/deletion` (thirty days' grace), and its
+editor takes `danger` so the submit is the danger button. Sign-up and
+accepting an invitation say what agreeing means before the press, with
+the minimum age from `LEGAL`. Every layout's content is
+`<main id="main">`, which the skip link (the first thing a keyboard
+reaches) jumps to.
+
+## Tablets
+
+The breakpoints are Tailwind's, and they mean the same thing everywhere:
+
+| width | what it is | what changes |
+| --- | --- | --- |
+| under 640 | phone | one column, the tab bar |
+| 640–767 | large phone, small tablet | forms and lists widen |
+| **768–1023** | **tablet portrait** (iPad mini to Pro 11) | the side rail replaces the tab bar, icons only unless opened; dashboard and page pairs sit side by side |
+| 1024–1279 | tablet landscape, small laptop | the rail opens; the landing header shows its section links |
+| 1280 up | desktop | |
+
+- **The phone's tab bar ends at `md`** (`MobileNav`, the app layout's
+  bottom padding, toasts, the live prompt and the consent banner all
+  move with it). The rail (`AppNav`) starts there, collapsed below
+  1024px unless the reader has opened it (`TABLET` in the collapse store).
+- **Width is not input.** A landscape iPad is as wide as a laptop and is
+  driven by a finger, so anything that assumes a mouse asks
+  `(hover: hover) and (pointer: fine)`, never the width alone: the
+  Sunday hold is the case that taught this. On a coarse pointer every
+  `.btn` is at least 44px tall and `.btn-sm` 40px.
+- **The top bar's search gives way first.** It shrinks to 8rem before the
+  church name (up to 40% of the bar) or the buttons do; at 768px a box
+  that would not shrink had pushed the bell and theme toggle off screen.
+- **`.band` clips its own overflow** (`overflow-x: clip`, not `hidden`,
+  so sticky children keep working). A glow and the closing block's
+  scattered dots had made the whole landing page scroll sideways at
+  820px.
+- Check a layout change at 768×1024, 820×1180, 1024×1366 and the
+  landscapes, and at 375 to be sure the phone did not move.
 
 ## Checks
 
