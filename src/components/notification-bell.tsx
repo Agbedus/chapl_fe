@@ -34,7 +34,7 @@ export function NotificationBell({
   getUnread,
   onOpen,
 }: {
-  getTicket: () => Promise<{ ticket: string; url?: string } | null>;
+  getTicket: () => Promise<{ ticket: string; url: string } | null>;
   getUnread: () => Promise<number>;
   onOpen: () => Promise<void>;
 }) {

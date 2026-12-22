@@ -320,41 +320,6 @@ export function Area({
 }
 
 /**
- * A destructive or secondary action inside a list row.
- *
- * Separate from `Submit` because it must not look like the primary way
- * forward: revoking an invitation and sending one are not the same weight
- * of decision, and a form with two identical buttons invites the wrong
- * one to be pressed.
- */
-export function RowAction({
-  children,
-  tone = "neutral",
-  title,
-}: {
-  children: ReactNode;
-  tone?: "neutral" | "danger";
-  title?: string;
-}) {
-  const { pending } = useFormStatus();
-  const colour = tone === "danger" ? "var(--ruby)" : "var(--ink-2)";
-  return (
-    <button
-      type="submit"
-      disabled={pending}
-      title={title}
-      className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5
-                 text-[12px] font-medium transition-colors disabled:opacity-50"
-      style={{ borderColor: "var(--line)", color: colour }}
-    >
-      {pending && <Loader2 className="h-3 w-3 animate-spin" aria-hidden />}
-      {children}
-    </button>
-  );
-}
-
-
-/**
  * A labelled group of fields.
  *
  * Ten inputs in one column is a wall. Under a heading that says what the

@@ -1012,6 +1012,13 @@ through `lib/site.ts` by the layout's metadata, `robots.ts` and
   and nowhere else. It refuses control characters as well as `//` and
   backslashes, because a browser strips a tab out of `/<tab>/evil.example`
   and reads another site.
+- **`api()` refuses a path with a `.` or `..` segment, a `#`, a backslash
+  or an encoded slash.** Ids are interpolated raw at ~50 call sites;
+  one guard there means an id like `../churches/x` cannot turn a request
+  into a different one.
+- **No personal data in URLs.** Sign-up carries the address to `/verify`
+  in a half-hour httpOnly cookie (`rememberPendingEmail`), not
+  `?email=`, which would sit in history and request logs.
 - **Route handlers check their own Origin.** Server Actions do it for
   themselves; `/api/deck` does it by hand. `/api/realtime` is a
   development relay and answers 404 in production.

@@ -10,6 +10,3 @@ if (typeof window !== "undefined") {
 }
 
 export { gsap, ScrollTrigger, useGSAP };
-
-/** The curve the page's CSS names `--ease-out`, for GSAP. */
-export const EASE_OUT = "expo.out";

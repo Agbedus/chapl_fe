@@ -21,6 +21,34 @@ export async function startSession(token: string) {
   });
 }
 
+/**
+ * The address waiting for its confirmation code, carried from sign-up (or
+ * a sign-in that turned out unconfirmed) to `/verify` in a cookie rather
+ * than `?email=`, which would leave it in the browser's history, the
+ * host's request logs and anything a shared screen shows. Half an hour is
+ * longer than a code lives.
+ */
+const PENDING_EMAIL = "chapl_pending_email";
+
+export async function rememberPendingEmail(email: string) {
+  const jar = await cookies();
+  jar.set(PENDING_EMAIL, email, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 30,
+  });
+}
+
+export async function pendingEmail(): Promise<string | null> {
+  return (await cookies()).get(PENDING_EMAIL)?.value ?? null;
+}
+
+export async function forgetPendingEmail() {
+  (await cookies()).delete(PENDING_EMAIL);
+}
+
 export async function endSession() {
   const jar = await cookies();
   jar.delete(TOKEN_COOKIE);
@@ -82,11 +110,6 @@ export async function requireMe(next?: string): Promise<Me> {
     if (selected) return { ...me, assignments: me.assignments.filter((a) => a.church_id === selected) };
   }
   return me;
-}
-
-/** Does this person hold any platform-level grant? */
-export function isPlatformStaff(me: Me): boolean {
-  return me.is_platform_staff;
 }
 
 /** Can they administer the given church (or any, if none named)? */

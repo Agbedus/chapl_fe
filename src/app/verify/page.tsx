@@ -1,6 +1,7 @@
 import { AuthShell } from "@/components/auth-shell";
 import { VerifyForm } from "@/app/verify/form";
 import { resendOtp, verifyOtp } from "@/app/actions/auth";
+import { pendingEmail } from "@/lib/session";
 
 export const metadata = { title: "Confirm your email — Christli" };
 
@@ -10,7 +11,9 @@ export default async function VerifyPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const params = await searchParams;
-  const email = params.email ?? "";
+  // From the cookie sign-up left. `?email=` is still read, for a link
+  // written before the cookie, and wins because it was asked for.
+  const email = params.email ?? (await pendingEmail()) ?? "";
   const purpose = params.purpose ?? "activation";
 
   return (

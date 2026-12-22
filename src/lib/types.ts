@@ -6,10 +6,6 @@ export type Role = Required<Schemas["Role"]>;
 
 export type ScopeType = Required<Schemas["ScopeType"]>;
 
-export type MembershipRef = Required<Schemas["MembershipRef"]>;
-
-export type ScopeRef = Required<Schemas["ScopeRef"]>;
-
 export type Me = Required<Schemas["UserMe"]>;
 
 export type Token = Omit<Required<Schemas["Token"]>, "user"> & { user: Me };
@@ -64,15 +60,8 @@ export const ROLE_LABEL: Record<Role, string> = {
  * The backend's Jinja admin screen is a different thing entirely — it
  * carries telemetry and table shortcuts, which no leader has any use for.
  */
-export type TrendPoint = Schemas["TrendPoint"];
 export type BranchRow = Schemas["BranchRow"];
 export type CellRow = Schemas["CellRow"];
-export type Slice = Schemas["Slice"];
-export type Demographics = Schemas["Demographics"];
-export type GivingMonth = Schemas["GivingMonth"];
-export type GivingType = Schemas["GivingType"];
-export type GrowthPoint = Schemas["GrowthPoint"];
-export type ChurchRow = Schemas["ChurchRow"];
 export type StaffOverview = Schemas["StaffOverview"];
 /** Audience-specific blocks (`staff`, `churches`, `birthdays`…) may be absent. */
 export type Dashboard = Schemas["Dashboard"];
@@ -87,8 +76,6 @@ export type Membership = Required<Schemas["MembershipRead"]>;
 
 /* --- invitations ------------------------------------------------------- */
 
-export type InvitationStatus = Schemas["InvitationStatus"] | "expired";
-
 export type Invitation = Required<Schemas["InvitationRead"]>;
 
 /** The token comes back exactly once, on create or resend. */
@@ -97,8 +84,6 @@ export type InvitationCreated = Required<Schemas["InvitationCreated"]>;
 /* --- authority --------------------------------------------------------- */
 
 export type Assignment = Required<Schemas["AssignmentRead"]>;
-
-export type GrantableRole = Schemas["GrantableRole"];
 
 /** Which rung of the tree each role is granted on. */
 export const ROLE_SCOPE: Record<Role, ScopeType> = {
@@ -130,8 +115,6 @@ export const ROLE_BLURB: Record<Role, string> = {
 /** A ministry team: choir, ushers, media. Off the branch/cell tree. */
 export type Department = Required<Schemas["DepartmentRead"]>;
 
-export type DepartmentMembership = Required<Schemas["DepartmentMembershipRead"]>;
-
 /** A gathering: service, rehearsal, outreach. */
 export type ChurchEvent = Required<Schemas["EventRead"]>;
 
@@ -146,5 +129,3 @@ export type Absentee = Schemas["Absentee"];
 
 /** One service, whole — `GET /attendance/service`. */
 export type ServiceDetail = Schemas["ServiceDetail"];
-
-export type EventRegistration = Required<Schemas["EventRegistrationRead"]>;

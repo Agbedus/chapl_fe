@@ -79,5 +79,3 @@ export const totals = {
   members: branches.reduce((n, b) => n + b.members, 0),
   present: branches.reduce((n, b) => n + b.present, 0),
 };
-
-export const churchName = "Grace Chapel";

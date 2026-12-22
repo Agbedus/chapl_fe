@@ -383,19 +383,6 @@ body {
   box-shadow: none;
 }
 
-/* A hairline of colour along the top of a featured card. Used sparingly —
-   one per page, on the card the reader is meant to land on first. Set
-   --edge to the hue it belongs to. */
-.sheet-edge::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 1.25rem;
-  right: 1.25rem;
-  height: 1px;
-  background: color-mix(in oklab, var(--edge, var(--cobalt)) 55%, transparent);
-  pointer-events: none;
-}
 
 /* The canvas of the signed-in half: flat mist, not paper, so a flat card
    still reads as a card against it — contrast does the work a shadow
@@ -633,12 +620,6 @@ body {
   line-height: 1;
 }
 
-/* A heading that used to be a gradient. Plain ink now; kept as a class
-   so the markup that names it needs no change. */
-.grad-text {
-  color: var(--ink);
-}
-
 /* A signed change, the quiet way. */
 .delta-pill {
   display: inline-flex;
@@ -717,23 +698,6 @@ body {
   /* The hole, not the ring. Without this a long figure sets itself
      across the slices it is supposed to be summarising. */
   padding-inline: 14%;
-}
-
-/*
- * The word under the figure in a ring.
- *
- * Small, uppercase and letterspaced: it is a caption, and a caption set
- * near the size of the number it captions makes the reader decide which
- * of the two they were meant to read.
- */
-.dial-caption {
-  margin-top: 0.3125rem;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  line-height: 1.25;
 }
 
 /* A label above a figure, repeated across a strip. */
@@ -3236,9 +3200,6 @@ a.notif-row:active {
 .live-cell-count {
   font-size: 11.5px;
 }
-.live-dot {
-  animation: settle 0.5s var(--ease-out) backwards;
-}
 /* The room, one seat a person. A seat is a ring until the room is in
    view, then lights on its own delay, scattered, the way people arrive. */
 .theatre-head {
@@ -3381,8 +3342,7 @@ a.notif-row:active {
   background: var(--cobalt);
 }
 @media (prefers-reduced-motion: reduce) {
-  .live-beat,
-  .live-dot {
+  .live-beat {
     animation: none;
   }
   .live-bar span,
@@ -6250,8 +6210,7 @@ a.church-link:active {
 .presenter[data-idle] {
   cursor: none;
 }
-.presenter[data-blank] .presenter-slide,
-.presenter[data-blank] .presenter-brand {
+.presenter[data-blank] .presenter-slide {
   opacity: 0;
 }
 .presenter-slide {
@@ -6287,14 +6246,13 @@ a.church-link:active {
 .ps-scripture > p,
 .ps-lyrics > p,
 .ps-options > li,
-.ps-events > li,
-.ps-notices > li {
+.ps-events > li {
   animation: ps-line 0.6s var(--ease-out) backwards;
 }
-.ps-scripture > p:nth-child(2), .ps-lyrics > p:nth-child(2), .ps-options > li:nth-child(2), .ps-events > li:nth-child(2), .ps-notices > li:nth-child(2) { animation-delay: 260ms; }
-.ps-scripture > p:nth-child(3), .ps-lyrics > p:nth-child(3), .ps-options > li:nth-child(3), .ps-events > li:nth-child(3), .ps-notices > li:nth-child(3) { animation-delay: 330ms; }
-.ps-scripture > p:nth-child(n + 4), .ps-lyrics > p:nth-child(n + 4), .ps-options > li:nth-child(n + 4), .ps-events > li:nth-child(n + 4), .ps-notices > li:nth-child(n + 4) { animation-delay: 400ms; }
-.ps-scripture > p:nth-child(1), .ps-lyrics > p:nth-child(1), .ps-options > li:nth-child(1), .ps-events > li:nth-child(1), .ps-notices > li:nth-child(1) { animation-delay: 190ms; }
+.ps-scripture > p:nth-child(2), .ps-lyrics > p:nth-child(2), .ps-options > li:nth-child(2), .ps-events > li:nth-child(2) { animation-delay: 260ms; }
+.ps-scripture > p:nth-child(3), .ps-lyrics > p:nth-child(3), .ps-options > li:nth-child(3), .ps-events > li:nth-child(3) { animation-delay: 330ms; }
+.ps-scripture > p:nth-child(n + 4), .ps-lyrics > p:nth-child(n + 4), .ps-options > li:nth-child(n + 4), .ps-events > li:nth-child(n + 4) { animation-delay: 400ms; }
+.ps-scripture > p:nth-child(1), .ps-lyrics > p:nth-child(1), .ps-options > li:nth-child(1), .ps-events > li:nth-child(1) { animation-delay: 190ms; }
 @keyframes ps-line {
   from { opacity: 0; translate: 0 1.2vh; }
 }
@@ -6302,17 +6260,6 @@ a.church-link:active {
 .ps-option-bar {
   transform-origin: 0 50%;
   animation: grow-x 0.9s var(--ease-out) 0.35s backwards;
-}
-.presenter-brand {
-  position: absolute;
-  left: 3vw;
-  top: 3vh;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: clamp(12px, 1vw, 16px);
-  color: var(--ink-3);
-  transition: opacity 0.3s ease;
 }
 .presenter-live {
   display: inline-block;
@@ -6338,8 +6285,7 @@ a.church-link:active {
   translate: -50% 0;
   transition: opacity 0.3s ease, translate 0.3s var(--ease-out);
 }
-.presenter[data-idle] .presenter-controls:not(:focus-within),
-.presenter[data-idle] .presenter-hint {
+.presenter[data-idle] .presenter-controls:not(:focus-within) {
   opacity: 0;
   translate: -50% 8px;
   pointer-events: none;
@@ -6400,15 +6346,6 @@ a.church-link:active {
   margin: 0 0.25rem;
   background: var(--line-strong);
 }
-.presenter-hint {
-  position: absolute;
-  bottom: calc(3vh + 3.4rem);
-  left: 50%;
-  font-size: 12px;
-  color: var(--ink-3);
-  translate: -50% 0;
-  transition: opacity 0.3s ease, translate 0.3s var(--ease-out);
-}
 
 /* slides: sized to the screen, not the page */
 .ps {
@@ -6453,16 +6390,6 @@ a.church-link:active {
 .ps-code .dm {
   --dm: clamp(8px, 1.5vw, 26px);
   color: var(--gold);
-}
-.ps-room-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 1.5vw;
-}
-.ps-big {
-  --dm: clamp(6px, 1.25vw, 20px);
-  color: var(--ink);
 }
 .ps-room {
   display: flex;
@@ -6669,16 +6596,6 @@ a.church-link:active {
   --dm: clamp(10px, 2.4vw, 40px);
   color: var(--gold);
 }
-.ps-body {
-  max-width: 48ch;
-  font-size: clamp(18px, 2.1vw, 38px);
-  line-height: 1.45;
-  color: var(--ink-2);
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 6;
-}
 .ps-events {
   display: grid;
 }
@@ -6755,47 +6672,6 @@ a.church-link:active {
   letter-spacing: -0.025em;
   line-height: 1.18;
   color: var(--ink);
-}
-.ps-announce {
-  display: grid;
-  gap: 4vw;
-}
-@media (min-width: 900px) {
-  .ps-announce {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  }
-}
-.ps-notices {
-  display: grid;
-  gap: 3vh;
-}
-.ps-notices > li {
-  display: grid;
-  gap: 0.8vh;
-}
-.ps-notice-title {
-  font-family: var(--font-display);
-  font-size: clamp(22px, 2.6vw, 46px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-  color: var(--ink);
-}
-.ps-notice-body {
-  display: -webkit-box;
-  overflow: hidden;
-  font-size: clamp(15px, 1.5vw, 26px);
-  line-height: 1.45;
-  color: var(--ink-2);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-.ps-announce .ps-events > li {
-  grid-template-columns: minmax(0, 1fr);
-  font-size: clamp(15px, 1.5vw, 26px);
-}
-.ps-announce .ps-event-where {
-  grid-column: 1;
 }
 
 /* --- slides: a notice, birthdays, giving, new here --------------------- */
@@ -7087,7 +6963,6 @@ a.church-link:active {
   .ps-lyrics > p,
   .ps-options > li,
   .ps-events > li,
-  .ps-notices > li,
   .ps-option-bar,
   .drawer,
   .drawer-scrim,

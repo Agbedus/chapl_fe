@@ -50,7 +50,7 @@ export type LiveNotification = {
 
 type Options = {
   /** Mints a fresh single-use ticket. A Server Action — the cookie is httpOnly. */
-  getTicket: () => Promise<{ ticket: string; url?: string } | null>;
+  getTicket: () => Promise<{ ticket: string; url: string } | null>;
   /** The count as the server knows it, read on mount and on wake. */
   getUnread: () => Promise<number>;
 };
@@ -194,10 +194,8 @@ export function useRealtime({ getTicket, getUnread }: Options) {
         return;
       }
 
-      const url = new URL(
-        minted.url ?? process.env.NEXT_PUBLIC_WS_URL ?? "ws://localhost:8000/api/v1/realtime/ws",
-        window.location.origin,
-      );
+      // The server names the address with the ticket (`realtimeTicket`).
+      const url = new URL(minted.url, window.location.origin);
       url.searchParams.set("ticket", minted.ticket);
 
       const ws = url.protocol === "http:" || url.protocol === "https:"

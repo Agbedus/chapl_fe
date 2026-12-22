@@ -147,10 +147,34 @@ function clearChurch(church: string | null | undefined) {
   }
 }
 
+/**
+ * Paths are built from ids out of the URL or a form, mostly without
+ * encoding (`/departments/${id}`). An id of `..` would let fetch normalise
+ * the request onto a different endpoint, and `#` would cut it short.
+ * Neither is ever a real id, so such a path is refused here, once, rather
+ * than trusting every call site to encode.
+ */
+function unsafePath(path: string): boolean {
+  if (!path.startsWith("/") || path.startsWith("//")) return true;
+  const pathname = path.split("?")[0];
+  if (pathname.includes("#") || pathname.includes("\\")) return true;
+  return pathname.split("/").some((segment) => {
+    try {
+      const s = decodeURIComponent(segment);
+      return s === "." || s === ".." || s.includes("/");
+    } catch {
+      return true;
+    }
+  });
+}
+
 export async function api<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<ApiResult<T>> {
+  if (unsafePath(path)) {
+    return { ok: false, error: { status: 400, detail: "That address is not valid." } };
+  }
   const {
     method = "GET",
     body,

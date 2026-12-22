@@ -17,7 +17,6 @@ import type { Branch } from "@/lib/congregation";
 /** The hues, by name, so a scene can say "cobalt" and the stage can
     resolve it against whichever theme is showing. */
 export const HUES = ["cobalt", "violet", "teal", "emerald", "gold", "ruby"] as const;
-export type Hue = (typeof HUES)[number];
 
 export type Person = {
   index: number;

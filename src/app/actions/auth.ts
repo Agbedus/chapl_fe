@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { safePath } from "@/lib/safe-path";
-import { endSession, setChurch, startSession } from "@/lib/session";
+import { endSession, forgetPendingEmail, rememberPendingEmail, setChurch, startSession } from "@/lib/session";
 import type { Me, Token } from "@/lib/types";
 
 /**
@@ -60,7 +60,8 @@ export async function signIn(
 
   if (!result.ok) {
     if (result.error.status === 403) {
-      redirect(`/verify?email=${encodeURIComponent(email)}${safePath(next) ? `&next=${encodeURIComponent(next)}` : ""}`);
+      await rememberPendingEmail(email);
+      redirect(`/verify${safePath(next) ? `?next=${encodeURIComponent(next)}` : ""}`);
     }
     if (result.error.status === 429 || result.error.status === 0 || result.error.status >= 500) {
       return { error: result.error.detail };
@@ -115,7 +116,8 @@ export async function register(
 
   // Registration deliberately returns no session — the account is
   // unverified until a code is entered.
-  redirect(`/verify?email=${encodeURIComponent(email)}`);
+  await rememberPendingEmail(email);
+  redirect("/verify");
 }
 
 export async function verifyOtp(
@@ -140,6 +142,7 @@ export async function verifyOtp(
     return { error: result.error.detail, email };
   }
 
+  await forgetPendingEmail();
   const next = str(data, "next");
   redirect(`/signin?verified=1${safePath(next) ? `&next=${encodeURIComponent(next)}` : ""}`);
 }

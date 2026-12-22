@@ -2657,31 +2657,6 @@ export function PromptAnswers({
   );
 }
 
-/** "Ask the room": a question and two to six answers, one per line. */
-export function AskRoomBox({ action, sessionId }: { action: Action; sessionId: string }) {
-  const [state, formAction] = useActionState(action, EMPTY);
-  const form = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    if (state.error) toast(state.error, "error");
-    else if (state.message) {
-      toast(state.message);
-      form.current?.reset();
-    }
-  }, [state]);
-  return (
-    <form ref={form} action={formAction} className="grid gap-2">
-      <input type="hidden" name="session_id" value={sessionId} />
-      <Field label="Question" name="question" required autoComplete="off"
-             placeholder="Ask the room · e.g. Which point spoke to you?"
-             error={state.fieldErrors?.question} />
-      <Area label="Answers" name="options" rows={3} required
-            placeholder={"One answer per line, two to six\nGrace\nFaith\nHope"}
-            error={state.fieldErrors?.options} />
-      <Submit full={false} state={state} doneLabel="Asked" failLabel="Not asked" size="sm">Ask the room</Submit>
-    </form>
-  );
-}
-
 /** Keep or let go of a sermon. A filled mark when it is kept. */
 export function SaveSermonButton({
   action,

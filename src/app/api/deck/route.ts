@@ -36,10 +36,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ sent: false }, { status: 403 });
     }
   }
+  // A signal is a few hundred bytes; two hundred slide titles a few KB.
+  // Anything near this is not a remote, and the style object is passed on
+  // to the API as it came, so it stops here.
+  const LIMIT = 64_000;
+  if (Number(request.headers.get("content-length") ?? 0) > LIMIT) {
+    return NextResponse.json({ sent: false }, { status: 413 });
+  }
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    const raw = await request.text();
+    if (raw.length > LIMIT) return NextResponse.json({ sent: false }, { status: 413 });
+    body = JSON.parse(raw) as Record<string, unknown>;
   } catch {
+    return NextResponse.json({ sent: false }, { status: 400 });
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ sent: false }, { status: 400 });
   }
   if (typeof body.action !== "string" || !ACTIONS.has(body.action)) {

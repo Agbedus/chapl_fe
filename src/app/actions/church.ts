@@ -93,77 +93,7 @@ export async function updateChurch(
   return { message: "Saved." };
 }
 
-export async function createBranch(
-  _prev: FormState,
-  data: FormData,
-): Promise<FormState> {
-  const name = str(data, "name");
-  if (!name) return { error: "Give the branch a name.", fieldErrors: { name: "Required" } };
-
-  const result = await api<unknown>("/branches/", {
-    method: "POST",
-    body: {
-      name,
-      code: toCode(str(data, "code"), name),
-      location: str(data, "location") || null,
-      address: str(data, "address") || null,
-      capacity: str(data, "capacity") ? Number(str(data, "capacity")) : null,
-    },
-  });
-
-  if (!result.ok) {
-    if (result.error.status === 409) {
-      return { error: "That branch code is already used here.", fieldErrors: { code: "Already taken" } };
-    }
-    return { error: result.error.detail, fieldErrors: result.error.fieldErrors };
-  }
-
-  revalidatePath("/app/church");
-  return { message: `${name} added.` };
-}
-
 /* --- invitations ---------------------------------------------------- */
-
-export async function inviteMember(
-  _prev: FormState,
-  data: FormData,
-): Promise<FormState> {
-  const email = str(data, "email");
-  const branch_id = str(data, "branch_id");
-  if (!email) return { error: "Enter an email address.", fieldErrors: { email: "Required" } };
-  if (!branch_id) return { error: "Choose a branch.", fieldErrors: { branch_id: "Required" } };
-
-  const role = str(data, "role");
-  const cell_id = str(data, "cell_id");
-
-  const result = await api<{ token: string; email: string; email_queued: boolean; invite_url: string }>("/invitations/", {
-    method: "POST",
-    body: {
-      email,
-      full_name: str(data, "full_name") || null,
-      branch_id,
-      cell_id: cell_id || null,
-      role: role || null,
-    },
-  });
-
-  if (!result.ok) {
-    if (result.error.status === 409) {
-      return { error: "That person already belongs to this church." };
-    }
-    return { error: result.error.detail, fieldErrors: result.error.fieldErrors };
-  }
-
-  revalidatePath("/app/church");
-  // The API's accept_url points at its own route; the page that renders an
-  // invitation lives in this app, so build that link instead.
-  //
-  // Delivery runs in the backend queue; preserve a shareable fallback.
-  return {
-    message: result.data.email_queued ? `Invitation queued for ${result.data.email}.` : "Invitation created. Email is unavailable; share the link below.",
-    link: result.data.invite_url,
-  };
-}
 
 export async function acceptInvitation(
   _prev: FormState,

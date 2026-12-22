@@ -1,7 +1,6 @@
 "use client";
 
 import { areaY, barX, barY, defineChart, dot, lineY, ruleY, stack } from "@tanstack/charts";
-import { geoShape } from "@tanstack/charts/geo";
 import { pie, polar, radialArc } from "@tanstack/charts/polar";
 import { Chart } from "@tanstack/charts/react";
 import { tooltip } from "@tanstack/charts/tooltip";
@@ -9,10 +8,9 @@ import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scaleOrdinal } from "@tanstack/charts/scales/ordinal";
 import { scalePoint } from "@tanstack/charts/scales/point";
-import { geoMercator } from "d3-geo";
 import { useMemo } from "react";
 
-import { PALETTE, turnoutColour } from "@/lib/palette";
+import { PALETTE } from "@/lib/palette";
 
 /**
  * Wrappers over TanStack Charts.
@@ -431,91 +429,6 @@ export function DonutChart({
       },
     });
   }, [data, colors, thickness]);
-
-  return <Chart definition={definition} ariaLabel={ariaLabel} height={height} />;
-}
-
-/* ------------------------------------------------------------------ */
-/* geography                                                           */
-/* ------------------------------------------------------------------ */
-
-export type MapPin = {
-  id: string;
-  name: string;
-  latitude: number;
-  longitude: number;
-  members: number;
-  turnout: number;
-};
-
-/**
- * Branches placed where they actually are.
- *
- * Drawn with the package's own `geoShape` over a Mercator projection fitted
- * to the pins, rather than a tile map. A tile map would mean a third-party
- * script and a request to someone else's server on every dashboard load,
- * for a picture of at most a few dozen sites in one metropolitan area —
- * where the useful information is relative position and relative size, not
- * which street the building is on.
- *
- * Radius is membership; fill is turnout. A big pale circle is a large site
- * that did not show up, and that is exactly the thing worth spotting.
- */
-export function BranchMap({
-  pins,
-  ariaLabel,
-  height = 320,
-}: {
-  pins: MapPin[];
-  ariaLabel: string;
-  height?: number;
-}) {
-  const definition = useMemo(() => {
-    const biggest = Math.max(...pins.map((p) => p.members), 1);
-
-    const features = pins.map((pin) => ({
-      type: "Feature" as const,
-      id: pin.id,
-      properties: pin,
-      geometry: {
-        type: "Point" as const,
-        coordinates: [pin.longitude, pin.latitude] as [number, number],
-      },
-    }));
-
-    return defineChart({
-      marks: [
-        geoShape(features, {
-          projection: { type: geoMercator, fit: "data", inset: 34 },
-          key: (f) => f.properties.id,
-          // Area, not radius, tracks membership — a circle twice as wide
-          // reads as four times as much, which would overstate it.
-          r: (f) => f.properties.members,
-          rScale: (value) => 5 + Math.sqrt(value / biggest) * 20,
-          fill: (f) => turnoutColour(f.properties.turnout),
-          fillOpacity: 0.75,
-          stroke: "var(--paper)",
-          strokeWidth: 1.5,
-        }),
-      ],
-      // The bubbles carry no labels — six overlapping names on a city-scale
-      // map is worse than none. Hover is where a site says who it is.
-      tooltip: {
-        use: tooltip,
-        items: [
-          { id: "name", label: "", text: (point) => point.datum.properties.name },
-          {
-            id: "turnout",
-            label: "",
-            text: (point) =>
-              `${point.datum.properties.members.toLocaleString()} on the roll · ${
-                point.datum.properties.turnout
-              }% turnout`,
-          },
-        ],
-      },
-    });
-  }, [pins]);
 
   return <Chart definition={definition} ariaLabel={ariaLabel} height={height} />;
 }
