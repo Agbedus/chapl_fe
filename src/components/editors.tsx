@@ -2330,19 +2330,22 @@ export function CheckInOpenEditor({
   action,
   branches,
   wholeChurch,
+  quiet = false,
 }: {
   action: Action;
   branches: Option[];
   /** May open a church-wide check-in, rather than only a branch's. */
   wholeChurch: boolean;
+  /** A service is already on air: opening another is the lesser action. */
+  quiet?: boolean;
 }) {
   return (
     <Editor
-      label="Open check-in"
+      label={quiet ? "Open another" : "Open check-in"}
       submit="Open it"
       context="You get a short code to put on the screen. Members type it on their phone to mark themselves present."
       action={action}
-      tone="var(--gold)"
+      tone={quiet ? "var(--sunk)" : "var(--gold)"}
       icon={<Check className="h-3.5 w-3.5" aria-hidden />}
     >
       {(state) => (
@@ -2397,7 +2400,7 @@ export function AskQuestionEditor({
     <Editor
       label="Ask question"
       submit="Ask the room"
-      context="It appears on everyone's phone at once, and the answers come back here as a poll. Anything still open closes first: one question at a time."
+      context="It appears on everyone's phone at once. An open question closes first."
       action={action}
       tone="var(--sunk)"
       icon={<Megaphone className="h-3.5 w-3.5" aria-hidden />}

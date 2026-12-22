@@ -23,7 +23,7 @@ export default async function RemotePage() {
   const listed = runs ? await api<Schemas["CheckInSessionList"]>("/attendance/check-in/sessions") : null;
   const sessions = listed?.ok ? listed.data.items.filter((s) => s.is_open).map((s) => s.id) : [];
   return (
-    <div className="mx-auto w-full max-w-md">
+    <div className="remote-host mx-auto w-full max-w-md md:max-w-5xl">
       <Link href="/app/live" className="mb-4 inline-flex items-center gap-1.5 text-[12.5px] text-ink-3 hover:text-ink">
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Live service
       </Link>

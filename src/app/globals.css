@@ -6500,6 +6500,9 @@ a.church-link:active {
 /* --- run of service ---------------------------------------------------- */
 .deck-list {
   display: grid;
+  /* A row is as wide as the drawer, not as its longest title: without the
+     minmax a long title pushed the switch off the edge. */
+  grid-template-columns: minmax(0, 1fr);
   counter-reset: none;
 }
 .deck-list > li + li {
@@ -6541,6 +6544,7 @@ a.church-link:active {
 .deck-icon[data-kind="notice"] { --tone: var(--cobalt); }
 .deck-icon[data-kind="events"] { --tone: var(--gold); }
 .deck-icon[data-kind="question"] { --tone: var(--ruby); }
+.deck-icon[data-kind="text"] { --tone: var(--teal); }
 .deck-title {
   display: block;
   overflow: hidden;
@@ -7056,18 +7060,6 @@ a.church-link:active {
 .presentation-dot-mark { display:grid; grid-template-columns:repeat(3,5px); gap:4px; }
 .presentation-dot-mark i { height:5px; width:5px; border-radius:50%; background:var(--violet); }
 .ps-editorial .ps-kicker { text-align:center; }
-/* Keep live navigation ahead of the studio on a narrow controller. */
-.remote { display:flex; flex-direction:column; }
-.remote-now { order:-3; }
-.remote-pad { order:-2; }
-.remote-row { order:-1; }
-.presentation-settings { order:1; }
-.remote-list { order:2; }
-@media(min-width:1100px) {
-  .page-in > .remote { display:grid; grid-template-columns:minmax(260px,0.8fr) minmax(0,1.2fr); align-items:start; }
-  .page-in > .remote > .presentation-settings { grid-column:2; grid-row:1 / span 6; }
-  .page-in > .remote > :not(.presentation-settings) { grid-column:1; }
-}
 .presentation-theme-group + .presentation-theme-group { margin-top:1rem; }
 .presentation-theme-group h3 { margin-bottom:0.5rem; font-size:12px; font-weight:600; color:var(--ink-2); }
 .presentation-swatch { height:auto; aspect-ratio:16/9; }
@@ -7079,11 +7071,6 @@ a.church-link:active {
 .slide-studio-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.25rem; background:var(--paper); border-bottom:1px solid var(--line); }
 .slide-studio-head h2 { font-size:15px; font-weight:600; }
 .slide-studio-body { padding:1rem 1.25rem; }
-@media(min-width:760px) {
-  .slide-studio-body > .remote { display:grid; grid-template-columns:minmax(240px,0.8fr) minmax(0,1.2fr); align-items:start; }
-  .slide-studio-body > .remote > .presentation-settings { grid-column:2; grid-row:1/span 6; }
-  .slide-studio-body > .remote > :not(.presentation-settings) { grid-column:1; }
-}
 @media(max-width:480px) {
   .slide-studio-dialog { width:calc(100vw - 1rem); max-height:calc(100dvh - 1rem); border-radius:14px; }
   .slide-studio-head,.slide-studio-body { padding:0.875rem; }
@@ -7106,7 +7093,6 @@ a.church-link:active {
   border-radius:18px;
   animation:drawer-in 0.36s var(--ease-out);
 }
-.slide-studio-body > .remote { display:flex; flex-direction:column; }
 .slide-studio-head { padding:1.125rem 1.25rem 0.875rem; }
 .live-session-switcher { display:flex; flex-wrap:wrap; gap:0.375rem; margin-top:0.875rem; }
 .live-session-switcher a { padding:0.375rem 0.625rem; border:1px solid var(--line-strong); border-radius:8px; color:var(--ink-2); font-size:12px; }
@@ -7132,11 +7118,6 @@ a.church-link:active {
 .remote-screen-options form { display:grid; gap:0.5rem; }
 .remote-screen-options label { display:grid; gap:0.375rem; }
 .remote-screen-options .deck-input { color:inherit; background:rgb(255 255 255 / 6%); }
-.remote-slide-index { order:2; font-size:12px; color:var(--ink-2); }
-.remote-slide-index summary { cursor:pointer; padding:0.5rem 0; }
-.remote-undo { order:3; justify-self:start; align-self:flex-start; }
-.remote-error { order:-4; padding:0.625rem 0.75rem; border:1px solid var(--line); border-radius:10px; color:var(--ruby); font-size:12px; }
-.remote-start { order:-1; }
 .deck-reorder { display:flex; flex-direction:column; }
 .deck-reorder .deck-play { width:24px; height:20px; }
 
@@ -7671,4 +7652,180 @@ body:has(.presenter) .consent {
   translate: 0 0;
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* --- Live service, on a wide screen -------------------------------------
+   The board an operator watches: the room and the questions side by side
+   from a landscape tablet up, the cells under both. A phone and a tablet
+   held upright stack them, room first. */
+.live-console {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .live-board[data-console] .live-console {
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+    align-items: start;
+  }
+  .live-board[data-console] .live-polls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.live-questions {
+  min-width: 0;
+}
+.live-questions-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  margin-bottom: 0.75rem;
+}
+.live-empty {
+  border: 1px dashed var(--line-strong);
+  border-radius: 18px;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.live-more > summary {
+  display: inline-flex;
+  margin-top: 1rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.live-more > summary::-webkit-details-marker {
+  display: none;
+}
+.live-more > summary:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.live-more[open] > summary {
+  display: none;
+}
+
+/* --- the remote, at every width ------------------------------------------
+   One column on a phone: what is on the screen, the pad, then the slides
+   folded. From about a tablet's width (measured on the remote's own box,
+   so the side drawer, the tablet sheet and the remote page agree) the
+   slide list stands beside the controls; in a sheet wide enough, the
+   studio is a third column. */
+.remote-host,
+.slide-studio-body {
+  container-type: inline-size;
+}
+.remote {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+.remote-main {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.remote-error {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ruby);
+  font-size: 12px;
+}
+.remote-slides {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.remote-slides > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.remote-slides > summary span {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.remote-undo {
+  justify-self: start;
+}
+.drawer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.ps-cite {
+  margin-left: 0.5em;
+  opacity: 0.7;
+}
+@container (min-width: 620px) {
+  .remote {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .remote > * {
+    grid-column: 1 / -1;
+  }
+  .remote > .remote-main {
+    grid-column: 1;
+  }
+  .remote > .remote-slides {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .remote-slides > summary {
+    pointer-events: none;
+    padding-top: 0;
+  }
+  .remote-slides > summary::-webkit-details-marker {
+    display: none;
+  }
+  .remote-slides .remote-list {
+    max-height: min(64dvh, 36rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* Nothing presenting: no list, so the studio takes the second column. */
+  .remote:not(:has(.remote-slides)) > .presentation-settings {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+@container (min-width: 1080px) {
+  .slide-studio-body > .remote {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.9fr) minmax(0, 1.2fr);
+  }
+  .slide-studio-body > .remote > .presentation-settings {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+  }
+  .slide-studio-body > .remote:not(:has(.remote-slides)) > .presentation-settings {
+    grid-column: 2 / -1;
+  }
+}
+/* The studio drawer is wide enough on a desktop for the list beside the
+   controls; on a tablet it is the whole screen, because there the remote
+   is the only way to drive the slides and a 27rem drawer was most of a
+   screen anyway. */
+@media (min-width: 900px) {
+  .slide-studio-dialog {
+    width: min(48rem, calc(100vw - 1rem));
+  }
+}
+@media (pointer: coarse) and (min-width: 768px) {
+  .slide-studio-dialog {
+    inset: 0.75rem;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+  }
 }

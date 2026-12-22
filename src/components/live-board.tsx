@@ -9,7 +9,6 @@ import {
 } from "@/app/actions/manage";
 import { ActionButton, CheckInBox, PromptAnswers } from "@/components/editors";
 import { LiveRefresh } from "@/components/live-refresh";
-import { Info } from "@/components/info";
 import { TheatreRoom } from "@/components/theatre-room";
 import { DOT_R, PITCH } from "@/lib/theatre";
 import type { Schemas } from "@/lib/generated/api";
@@ -112,30 +111,21 @@ function CellGrid({ cell }: { cell: Cell }) {
 }
 
 /**
- * The room: the headline figure, the hall as theatre seating filling as
- * people check in, and beneath it the congregation by cell, each cell a
- * small grid of the same dots.
+ * The room: the headline figure and the hall as theatre seating, filling
+ * as people check in.
  */
-function Room({ live, compact }: { live: Live; compact: boolean }) {
+function Room({ live }: { live: Live }) {
   const present = live.present ?? 0;
   const expected = live.expected ?? 0;
   const turnout = expected > 0 ? Math.round((present / expected) * 100) : 0;
-  const cells = (live.cells ?? []).filter(
-    (c) => (c.expected ?? 0) > 0 || (c.present ?? 0) > 0,
-  );
-  // The dashboard shows the biggest dozen; the check-in page shows more.
-  const shown = cells.slice(0, compact ? 12 : 36);
   return (
-    <section className="live-card">
+    <section className="live-card live-hall">
       <TheatreRoom
         present={present}
         expected={expected}
         where={live.branch_name ? `in ${live.branch_name}` : "in the church"}
       >
-        <p className="live-kicker flex items-center gap-1.5 whitespace-nowrap">
-          In the room
-          <Info text="One dot is one person in a seat. It lights up when they check in. Switch between a fan and rows to match your hall." />
-        </p>
+        <p className="live-kicker whitespace-nowrap">In the room</p>
         <div className="ml-auto flex items-center gap-2.5">
           <div
             className="live-meter"
@@ -149,24 +139,41 @@ function Room({ live, compact }: { live: Live; compact: boolean }) {
           </span>
         </div>
       </TheatreRoom>
+    </section>
+  );
+}
 
-      {shown.length > 0 && (
-        <div className="mt-6 border-t border-line pt-4">
-          <p className="live-kicker flex items-center gap-1.5">
-            By cell
-            <Info text="Each grid is a cell, one dot a person. Filled means they are here." />
-          </p>
+/**
+ * The congregation by cell, each cell a small grid of the same dots. The
+ * first dozen are out; the rest wait behind one press, because eighty
+ * grids are a page of their own and the room is what is being watched.
+ */
+function Cells({ live, compact }: { live: Live; compact: boolean }) {
+  const cells = (live.cells ?? []).filter(
+    (c) => (c.expected ?? 0) > 0 || (c.present ?? 0) > 0,
+  );
+  if (cells.length === 0) return null;
+  const first = cells.slice(0, 12);
+  const rest = compact ? [] : cells.slice(12);
+  return (
+    <section className="live-card">
+      <p className="live-kicker">
+        By cell <span className="tnum font-normal">{cells.length}</span>
+      </p>
+      <ul className="live-cells">
+        {first.map((c) => (
+          <CellGrid key={c.id ?? "none"} cell={c} />
+        ))}
+      </ul>
+      {rest.length > 0 && (
+        <details className="live-more">
+          <summary>All {cells.length} cells</summary>
           <ul className="live-cells">
-            {shown.map((c) => (
+            {rest.map((c) => (
               <CellGrid key={c.id ?? "none"} cell={c} />
             ))}
           </ul>
-          {cells.length > shown.length && (
-            <p className="mt-3 text-[11.5px] text-ink-3">
-              {cells.length - shown.length} more cells
-            </p>
-          )}
-        </div>
+        </details>
       )}
     </section>
   );
@@ -274,6 +281,7 @@ export function LiveBoard({
   sessionId,
   compact = false,
   hideHeader = false,
+  ask,
 }: {
   live: Live;
   leader: boolean;
@@ -284,13 +292,15 @@ export function LiveBoard({
   compact?: boolean;
   /** The session id, for closing check-in from the leader's board. */
   sessionId?: string;
+  /** Ask question, beside the questions it adds to. */
+  ask?: React.ReactNode;
 }) {
   const where = live.branch_name ?? "The whole church";
   const prompts = live.prompts ?? (live.prompt ? [live.prompt] : []);
   const open = prompts.find((p) => p.is_open);
 
   return (
-    <div className="live-board">
+    <div className="live-board" data-console={hideHeader ? "" : undefined}>
       <LiveRefresh prefix="service." fallback={leader ? 20 : 30} />
 
       {/* --- the first line: the service and its code ---------------- */}
@@ -347,23 +357,18 @@ export function LiveBoard({
         )}
       </section>}
 
-      {/* --- the room: the congregation by cell ---------------------- */}
-      <Room live={live} compact={compact} />
+      {/* --- the room beside the questions, on a wide screen --------- */}
+      <div className="live-console">
+      <Room live={live} />
 
-      {/* --- the questions: every one asked, as polls ---------------- */}
-      <section>
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="live-kicker">Questions</p>
-            <p className="mt-1 text-[13px] text-ink-2">
-              {prompts.length === 0
-                ? leader
-                  ? "Nothing asked yet. Use Ask question at the top of the page."
-                  : "Nothing has been asked yet."
-                : `${prompts.length} asked this service`}
-            </p>
-          </div>
+      <section className="live-questions">
+        <div className="live-questions-head">
+          <p className="live-kicker">
+            Questions {prompts.length > 0 && <span className="tnum font-normal">{prompts.length}</span>}
+          </p>
+          {ask}
         </div>
+        {prompts.length === 0 && <p className="live-empty">Nothing asked yet.</p>}
 
         {!leader && open && (
           <div className="live-card mb-4">
@@ -388,14 +393,14 @@ export function LiveBoard({
               href="/app/live"
               className="text-[12.5px] font-medium text-ink-2 hover:text-ink hover:underline"
             >
-              {prompts.length > 1 || (live.cells?.length ?? 0) > 12
-                ? "All questions and cells"
-                : "Open the full board"}{" "}
-              →
+              Open the board →
             </Link>
           </div>
         )}
       </section>
+      </div>
+
+      <Cells live={live} compact={compact} />
     </div>
   );
 }

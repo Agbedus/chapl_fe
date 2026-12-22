@@ -18,18 +18,20 @@ export function PresentationBackdrop({ appearance }: { appearance: PresentationS
   </div>;
 }
 
-export function PresentationSettings({ appearance, onChange, live, textEditable = true }: {
+export function PresentationSettings({ appearance, onChange, live, textEditable = true, open = true }: {
   appearance: PresentationStyle;
   onChange: (patch: Partial<PresentationStyle>) => void;
   live: boolean;
   textEditable?: boolean;
+  /** Folded until asked for, where moving the slides is the point. */
+  open?: boolean;
 }) {
-  return <details open className="presentation-settings sheet">
+  return <details open={open} className="presentation-settings sheet">
     <summary><span>Slide studio</span><span className="text-ink-3 text-xs">{live ? 'Live edits' : 'Prepare the screen'}</span></summary>
     <div className="presentation-settings-body">
       <div className="presentation-preview" data-mode={appearance.mode} data-motion="off">
         <PresentationBackdrop appearance={appearance} />
-        <div><span className="eyebrow">{live ? 'On the screen' : 'Preview'}</span><strong>{(textEditable && appearance.title) || 'Welcome back'}</strong>{textEditable && appearance.subtitle && <p>{appearance.subtitle}</p>}</div>
+        <div><span className="eyebrow">{live ? 'On the screen' : 'Preview'}</span><strong>{(textEditable && appearance.title) || 'Welcome'}</strong>{textEditable && appearance.subtitle && <p>{appearance.subtitle}</p>}</div>
       </div>
       <fieldset><legend>Background · landscape</legend>
         {(['light', 'dark', 'adaptive'] as const).map(theme => <div className="presentation-theme-group" key={theme}>
@@ -51,9 +53,8 @@ export function PresentationSettings({ appearance, onChange, live, textEditable 
         <label>Title<input className="deck-input" name="title" defaultValue={appearance.title} maxLength={200} placeholder="Use the slide’s original title" /></label>
         <label>Subtitle<textarea className="deck-input" name="subtitle" defaultValue={appearance.subtitle} maxLength={500} rows={3} placeholder="Add a line for the room" /></label>
         <div className="presentation-options"><button className="btn btn-sm" type="submit">Apply to current slide</button>{(appearance.title || appearance.subtitle) && <button className="btn btn-sm btn-quiet" type="button" onClick={() => onChange({title:'',subtitle:''})}>Revert to original slide</button>}</div>
-        {(appearance.title || appearance.subtitle) && <p className="text-xs text-ink-3">This slide shows your words. Revert to put its own content back.</p>}
       </form>}
-      <p className="text-xs text-ink-3">Move the audience window to the projector and press F for full screen. Share that window to keep controls private.</p>
+      <p className="text-xs text-ink-3">On the screen: F full screen · B blank · Esc end.</p>
       <a className="text-xs text-ink-3 underline" href="/presentation/CREDITS.md" target="_blank" rel="noreferrer">Photo credits · Pexels</a>
     </div>
   </details>;

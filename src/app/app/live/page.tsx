@@ -209,9 +209,7 @@ export default async function LiveServicePage({ searchParams }: { searchParams: 
                 </span>
                 {boards.length > 1 && <span>{boards.length} services open</span>}
               </>
-            ) : opener ? (
-              <span>Open a service to take check-ins, ask the room and present.</span>
-            ) : (
+            ) : opener ? null : (
               <span>At church? Type the code on the screen to mark yourself present.</span>
             )}
           </p>
@@ -242,20 +240,12 @@ export default async function LiveServicePage({ searchParams }: { searchParams: 
         {opener && (
           <div className="live-room-actions">
             <PresentButton />
-            {live.length > 0 && (
-              <AskQuestionEditor
-                action={askRoom}
-                sessions={live.map((s) => ({
-                  value: s.id,
-                  label: `${s.branch_name ?? "Whole church"} · ${s.service_day}`,
-                }))}
-              />
-            )}
             {branches.length > 0 && (
               <CheckInOpenEditor
                 action={openCheckIn}
                 branches={branches}
                 wholeChurch={canAdminChurch(me, churchId)}
+                quiet={live.length > 0}
               />
             )}
           </div>
@@ -296,7 +286,22 @@ export default async function LiveServicePage({ searchParams }: { searchParams: 
           {live.length > 0 && <LiveRefresh prefix="service." fallback={20} />}
           {/* Nothing on air is said once, in the control room. */}
           {live.length === 0 ? null : (
-            boards.filter(b => b.id === selectedBoard.id).map((b) => <LiveBoard hideHeader key={b.id} live={b.data} leader canRun={opener} sessionId={b.id} />)
+            boards.filter(b => b.id === selectedBoard.id).map((b) => (
+              <LiveBoard
+                hideHeader
+                key={b.id}
+                live={b.data}
+                leader
+                canRun={opener}
+                sessionId={b.id}
+                ask={opener ? (
+                  <AskQuestionEditor
+                    action={askRoom}
+                    sessions={[{ value: b.id, label: `${b.data.branch_name ?? "Whole church"} · ${b.data.service_day}` }]}
+                  />
+                ) : undefined}
+              />
+            ))
           )}
 
           {params.screen !== "audience" && (
@@ -382,7 +387,6 @@ function ComingUp({
     <Panel
       title="Today and coming up"
       accent="var(--violet)"
-      lede="Today's events can go live from here: Go live opens check-in for that branch, or the whole church, dated today."
       href="/app/events"
       hrefLabel="Open the calendar"
     >

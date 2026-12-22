@@ -3,7 +3,7 @@
 import {
   ArrowDown, ArrowUp, BookOpen, Cake, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Copy, DoorOpen, Hand, HandHeart,
   Maximize2, Megaphone, Minimize2, MonitorPlay, Music, Palette, Play, RotateCcw, Undo2, QrCode, Settings2, Smartphone,
-  Sparkles, Sunset, Trash2, Users, X,
+  Sparkles, Sunset, Trash2, Type, Users, X,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -29,10 +29,15 @@ export type DeckGiving = { phone: string | null; email: string | null; website: 
 /** The next service that has not started, for the Closing slide. */
 export type DeckNextService = { title: string; startsAt: string };
 type Song = { id: string; title: string; lyrics: string };
+/** A slide of the operator's own: a heading, and a line under it. */
+type TextSlide = { id: string; title: string; body: string };
+
+/** The moments most services have, one press each. */
+const MOMENTS = ["Let us pray", "Worship", "Offering", "Testimonies"];
 
 type Kind =
   | "welcome" | "countdown" | "code" | "room" | "newhere" | "message" | "scripture" | "song" | "question"
-  | "notice" | "events" | "birthdays" | "giving" | "closing";
+  | "notice" | "events" | "birthdays" | "giving" | "closing" | "text";
 
 type Slide = {
   /** Stable across refreshes, so switching one off sticks. */
@@ -45,7 +50,9 @@ type Slide = {
   heading?: string;
   prompt?: Prompt;
   /** For a scripture passage or a song: what the remove button takes out. */
-  removes?: { type: "passage" | "song"; key: string };
+  removes?: { type: "passage" | "song" | "text"; key: string };
+  /** A title slide's line under its heading. */
+  body?: string;
   /** A notice slide's notice. */
   notice?: DeckNotice;
 };
@@ -65,6 +72,7 @@ const ICON: Record<Kind, typeof Play> = {
   birthdays: Cake,
   giving: HandHeart,
   closing: Sunset,
+  text: Type,
 };
 
 /* ------------------------------------------------------------------ */
@@ -94,6 +102,15 @@ function startPassed(start: string, tick: number): boolean {
 }
 
 const subscribeMounted = () => () => {};
+
+/** A tablet or wider: the remote lays its slide list out beside the controls. */
+const WIDE = "(min-width: 768px)";
+const readWide = () => window.matchMedia(WIDE).matches;
+function subscribeWide(changed: () => void) {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", changed);
+  return () => query.removeEventListener("change", changed);
+}
 const clientMounted = () => true;
 const serverMounted = () => false;
 
@@ -111,10 +128,10 @@ function subscribeOutputDevice(changed: () => void) {
 
 const KEY = "chaplDeck";
 const CHANGED = "chapl:deck";
-type Settings = { scope: string; lastSlide: string | null; order: string[]; off: string[]; start: string; passages: Passage[]; songs: Song[]; appearance: PresentationStyle; edits: Record<string, { title: string; subtitle: string }> };
+type Settings = { scope: string; lastSlide: string | null; order: string[]; off: string[]; start: string; passages: Passage[]; songs: Song[]; texts: TextSlide[]; appearance: PresentationStyle; edits: Record<string, { title: string; subtitle: string }> };
 // `start` is empty until somebody chooses one: until then the countdown
 // follows the day's next event (`defaultStart`), else 10 am.
-const DEFAULTS: Settings = { scope: "default", lastSlide: null, order: [], off: [], start: "", passages: [], songs: [], appearance: DEFAULT_STYLE, edits: {} };
+const DEFAULTS: Settings = { scope: "default", lastSlide: null, order: [], off: [], start: "", passages: [], songs: [], texts: [], appearance: DEFAULT_STYLE, edits: {} };
 
 // The raw string is the snapshot (a stable value), parsed once per change.
 function readRaw(scope = "default"): string {
@@ -143,6 +160,7 @@ function parse(raw: string, scope = "default"): Settings {
       start: typeof v.start === "string" ? v.start : DEFAULTS.start,
       passages: Array.isArray(v.passages) ? v.passages : [],
       songs: Array.isArray(v.songs) ? v.songs : [],
+      texts: Array.isArray(v.texts) ? v.texts.filter((t): t is TextSlide => typeof t?.id === "string" && typeof t?.title === "string").map((t) => ({ ...t, body: typeof t.body === "string" ? t.body : "" })) : [],
       appearance: presentationStyle(v.appearance),
       edits: v.edits && typeof v.edits === "object" ? v.edits : {},
     };
@@ -218,7 +236,7 @@ function StudioOverlay({ onClose, scopeKey, sessionId }: { onClose: () => void; 
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) onClose();
   }}>
     <header className="slide-studio-head"><h2 id="slide-studio-title">Slide studio</h2><button type="button" className="btn btn-quiet btn-sm" onClick={onClose} aria-label="Close slide studio"><X className="h-4 w-4" aria-hidden /></button></header>
-    <div className="slide-studio-body"><DeckRemote scopeKey={scopeKey} sessions={sessionId ? [sessionId] : []} /></div>
+    <div className="slide-studio-body"><DeckRemote studioOpen scopeKey={scopeKey} sessions={sessionId ? [sessionId] : []} /></div>
   </dialog>, document.body);
 }
 
@@ -413,7 +431,9 @@ export function ServiceDeck({
       ...(live?.sermon ? [{ id: "message", kind: "message" as const, title: "Today’s message", summary: live.sermon.title }] : []),
       ...settings.passages.flatMap(passageSlides),
       ...settings.songs.flatMap(songSlides),
-      ...prompts.map((p) => ({ id: `q:${p.id}`, kind: "question" as const, title: p.question, summary: p.is_open ? "Question · open" : "Question · results", prompt: p })),
+      ...settings.texts.map((t) => ({ id: `text:${t.id}`, kind: "text" as const, title: t.title, summary: t.body || "Title slide", body: t.body, removes: { type: "text" as const, key: t.id } })),
+      // A question closed with nobody answering has nothing to show the room.
+      ...prompts.filter((p) => p.is_open || p.options.some((o) => (o.count ?? 0) > 0)).map((p) => ({ id: `q:${p.id}`, kind: "question" as const, title: p.question, summary: p.is_open ? "Question · open" : "Question · results", prompt: p })),
       // Each notice is a slide of its own, pinned first, so none is cut to
       // fit beside another.
       ...notices.map((n) => ({ id: `notice:${n.id}`, kind: "notice" as const, title: n.title, summary: n.pinned ? "Notice · pinned" : "Notice", notice: n })),
@@ -422,7 +442,7 @@ export function ServiceDeck({
       ...(giving ? [{ id: "giving", kind: "giving" as const, title: "Giving", summary: [giving.phone, giving.website, giving.email].filter(Boolean)[0] ?? "" }] : []),
       { id: "closing", kind: "closing" as const, title: "Go in peace", summary: nextService ? `Next: ${nextService.title}, ${eventWhen(nextService.startsAt, false)}` : "Send-off" },
     ],
-    [church, live, prompts, settings.start, countdownOver, settings.passages, settings.songs, notices, events.length, birthdays, giving, nextService],
+    [church, live, prompts, settings.start, countdownOver, settings.passages, settings.songs, settings.texts, notices, events.length, birthdays, giving, nextService],
   );
   const orderedSlides = useMemo(() => {
     const position = new Map(settings.order.map((id, i) => [id, i]));
@@ -628,6 +648,7 @@ export function ServiceDeck({
           slides={orderedSlides}
           shown={shown}
           settings={settings}
+          reading={live?.sermon?.scripture_reference ?? undefined}
           onClose={() => setDrawer(false)}
           onPresent={(id) => present(id)}
         />
@@ -666,18 +687,23 @@ function Drawer({
   settings,
   onClose,
   onPresent,
+  reading,
 }: {
   slides: Slide[];
   shown: Slide[];
   settings: Settings;
   onClose: () => void;
   onPresent: (id: string) => void;
+  /** Today's message's reference, offered as a reading in one press. */
+  reading?: string;
 }) {
   const [reference, setReference] = useState("");
   const [scriptureError, setScriptureError] = useState("");
   const [looking, startLooking] = useTransition();
   const [songTitle, setSongTitle] = useState("");
   const [lyrics, setLyrics] = useState("");
+  const [heading, setHeading] = useState("");
+  const [line, setLine] = useState("");
   const [copied, setCopied] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
 
@@ -705,13 +731,24 @@ function Drawer({
     save(
       what.type === "passage"
         ? { ...settings, passages: settings.passages.filter((p) => p.reference !== what.key) }
-        : { ...settings, songs: settings.songs.filter((s) => s.id !== what.key) },
+        : what.type === "song"
+          ? { ...settings, songs: settings.songs.filter((s) => s.id !== what.key) }
+          : { ...settings, texts: settings.texts.filter((t) => t.id !== what.key) },
     );
 
-  const addScripture = () => {
+  const addText = (title: string, body = "") => {
+    if (!title.trim()) return;
+    save({ ...settings, texts: [...settings.texts, { id: crypto.randomUUID().slice(0, 8), title: title.trim(), body: body.trim() }] });
+  };
+
+  // Today's reading, unless it is already in the run.
+  const normal = (r: string) => r.toLowerCase().replace(/\s+/g, "");
+  const offerReading = reading && !settings.passages.some((p) => normal(p.reference) === normal(reading)) ? reading : null;
+
+  const addScripture = (asked = reference) => {
     setScriptureError("");
     startLooking(async () => {
-      const passage = await lookUpScripture(reference);
+      const passage = await lookUpScripture(asked);
       if (!passage) {
         setScriptureError("That reference was not found. Try “Romans 12:5” or “Psalm 23”.");
         return;
@@ -765,7 +802,7 @@ function Drawer({
               const Icon = ICON[s.kind];
               const on = !settings.off.includes(s.id);
               const n = shown.findIndex((x) => x.id === s.id);
-              const firstOfGroup = !s.removes || s.id.endsWith(":0");
+              const firstOfGroup = !s.removes || s.removes.type === "text" || s.id.endsWith(":0");
               return (
                 <li key={s.id} className="deck-row" data-off={on ? undefined : ""}>
                   <span className="deck-n tnum" aria-hidden>{on ? n + 1 : "–"}</span>
@@ -818,7 +855,42 @@ function Drawer({
                 {looking ? "Finding…" : "Add"}
               </button>
             </form>
+            {offerReading && (
+              <button type="button" className="btn btn-sm btn-quiet mt-2" disabled={looking} onClick={() => addScripture(offerReading)}>
+                Add today&rsquo;s reading · {offerReading}
+              </button>
+            )}
             <p className="drawer-note">{scriptureError || "King James Version, a few verses a screen."}</p>
+          </section>
+
+          <section className="drawer-section">
+            <h3 className="drawer-label">
+              <Type className="h-3.5 w-3.5" aria-hidden /> Add a slide
+            </h3>
+            <div className="drawer-chips">
+              {MOMENTS.map((m) => (
+                <button key={m} type="button" className="btn btn-sm btn-quiet" onClick={() => addText(m)}>
+                  {m}
+                </button>
+              ))}
+            </div>
+            <form
+              className="mt-2 grid gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                addText(heading, line);
+                setHeading("");
+                setLine("");
+              }}
+            >
+              <input value={heading} onChange={(e) => setHeading(e.target.value)} placeholder="Heading" aria-label="Slide heading" maxLength={120} className="deck-input w-full" />
+              <div className="flex gap-2">
+                <input value={line} onChange={(e) => setLine(e.target.value)} placeholder="A line under it (optional)" aria-label="Slide line" maxLength={300} className="deck-input flex-1" />
+                <button type="submit" className="btn btn-sm btn-quiet" disabled={!heading.trim()}>
+                  Add
+                </button>
+              </div>
+            </form>
           </section>
 
           <section className="drawer-section">
@@ -846,7 +918,7 @@ function Drawer({
             <h3 className="drawer-label">
               <Smartphone className="h-3.5 w-3.5" aria-hidden /> Phone remote
             </h3>
-            <p className="drawer-note">Open this on your phone, signed in as you, to move the slides from anywhere in the room.</p>
+            <p className="drawer-note">Signed in as you, on your phone or tablet.</p>
             <div className="mt-2 flex items-center gap-2">
               <Link href="/app/live/remote" className="deck-input flex-1 truncate text-ink-2">
                 {remoteUrl.replace(/^https?:\/\//, "")}
@@ -1017,7 +1089,7 @@ function Stage({
       {/* Keyed on the slide, so each arrives fresh; the direction it came
           from decides which way it slides in. */}
       <div className="presenter-slide" style={{ transform: `scale(${appearance.textSize / 100})`, width: `${10000 / appearance.textSize}%`, maxHeight: `${8500 / appearance.textSize}dvh` }} key={slide.id} data-dir={step === 1 ? "next" : "prev"}>
-        {slide.kind === "welcome" ? <WelcomeSlide /> : slide.kind === "countdown" ? <CountdownSlide start={start} /> : (appearance.title || appearance.subtitle) ? (
+        {slide.kind === "welcome" ? <WelcomeSlide church={church} /> : slide.kind === "countdown" ? <CountdownSlide start={start} /> : (appearance.title || appearance.subtitle) ? (
           <div className="ps ps-editorial"><h1>{appearance.title || slide.title}</h1>{appearance.subtitle && <p>{appearance.subtitle}</p>}</div>
         ) : <>
         {slide.kind === "code" && live && <CodeSlide live={live} />}
@@ -1031,6 +1103,7 @@ function Stage({
         {slide.kind === "birthdays" && <BirthdaysSlide names={birthdays} />}
         {slide.kind === "giving" && giving && <GivingSlide giving={giving} church={church} />}
         {slide.kind === "closing" && <ClosingSlide next={nextService} />}
+        {slide.kind === "text" && <div className="ps ps-editorial"><h1>{slide.title}</h1>{slide.body && <p>{slide.body}</p>}</div>}
         </>}
       </div>
 
@@ -1077,11 +1150,12 @@ function Stage({
 /* slides                                                              */
 /* ------------------------------------------------------------------ */
 
-/** One word, as large as the wall allows. */
-function WelcomeSlide() {
+/** One word, as large as the wall allows, under the church's name. */
+function WelcomeSlide({ church }: { church: string }) {
   return (
     <div className="ps ps-center">
-      <p className="ps-welcome">Welcome back</p>
+      <p className="ps-kicker">{church}</p>
+      <p className="ps-welcome">Welcome</p>
     </div>
   );
 }
@@ -1202,6 +1276,7 @@ function ClosingSlide({ next }: { next: DeckNextService | null }) {
           See you at {next.title}, {eventWhen(next.startsAt, false)}
         </p>
       )}
+      <p className="ps-foot">The LORD bless thee, and keep thee. <span className="ps-cite">Numbers 6:24</span></p>
     </div>
   );
 }
@@ -1249,6 +1324,7 @@ function CodeSlide({ live }: { live: Live }) {
           <div className="ps-code">
             <DotNumeral value={code} label={`Check-in code ${code}`} />
           </div>
+          <p className="ps-lede">Type it in Christli, under Live service</p>
         </>
       ) : (
         <p className="ps-title">Welcome.</p>
@@ -1348,8 +1424,13 @@ type RemoteScreen = DeckMessage & { screenId: string; serviceKey: string; lastSe
  * holder could run — so a pastor's phone finds the screen the media desk
  * is presenting from, and the API refuses a service they could not run.
  */
-export function DeckRemote({ scopeKey, returnOnEnd = false, sessions = [] }: { scopeKey?: string; returnOnEnd?: boolean; sessions?: string[] }) {
+export function DeckRemote({ scopeKey, returnOnEnd = false, sessions = [], studioOpen = false }: {
+  scopeKey?: string; returnOnEnd?: boolean; sessions?: string[];
+  /** In the studio sheet the studio is the point; on the remote page it waits folded. */
+  studioOpen?: boolean;
+}) {
   const router = useRouter();
+  const wide = useSyncExternalStore(subscribeWide, readWide, serverMounted);
   const [screens, setScreens] = useState<Record<string, RemoteScreen>>({});
   const [chosen, setChosen] = useState("");
   const pairingKey = `chaplPairedScreen:${scopeKey ?? "remote"}`;
@@ -1489,20 +1570,21 @@ export function DeckRemote({ scopeKey, returnOnEnd = false, sessions = [] }: { s
   };
 
   return <div className="remote">
+    <div className="remote-main">
     {error && <p role="alert" className="remote-error">{error}</p>}
     <div className="remote-now">
       <p className="remote-kicker"><span className={connected ? "presenter-live" : "remote-dot"} aria-hidden />
-        {screen ? connected ? live ? `On the screen · ${at + 1} of ${titles.length}` : "Screen ready" : "Screen disconnected" : online.length > 0 ? "Choose a screen" : "Finding the desktop…"}
+        {screen ? connected ? live ? `Slide ${at + 1} of ${titles.length}` : "Screen ready" : "Screen lost" : online.length > 0 ? "Choose a screen" : "Looking for a screen…"}
       </p>
-      <p className="remote-title">{live ? screen?.blank ? "Blank screen" : titles[at] : screen?.name ?? "Open Live service on the presentation computer, signed in with this account."}</p>
+      <p className="remote-title">{live ? screen?.blank ? "Blank screen" : titles[at] : screen?.name ?? "Open Live service on the computer at the front."}</p>
       {live && titles[at + 1] && <p className="remote-next">Next: {titles[at + 1]}</p>}
       <details className="remote-screen-picker">
-        <summary>{screen ? live ? screen.name : "Screen options" : "Pair a screen"}{screen && <span> · {screen.screenId.slice(0,4)}</span>}</summary>
+        <summary>{screen ? screen.name ?? "Presentation screen" : "Pair a screen"}{screen && <span> · {screen.screenId.slice(0,4)}</span>}</summary>
         <div className="remote-screen-options">
           {online.map(peer => <button key={peer.screenId} type="button" className="btn btn-sm btn-quiet" aria-pressed={peer.screenId === screen?.screenId} onClick={() => { pair(peer.screenId); setError(""); }}>
             {peer.name ?? "Presentation screen"} · {peer.screenId.slice(0,4)}
           </button>)}
-          {online.length === 0 && <p>No screen connected. Keep Live service open on the desktop.</p>}
+          {online.length === 0 && <p>No screen yet.</p>}
           {connected && <form key={`${screen?.screenId}:${screen?.name}`} onSubmit={event => { event.preventDefault(); const data = new FormData(event.currentTarget); void send({ action:"rename", name:String(data.get("name") ?? "").trim() }); }}>
             <label>Screen name<input className="deck-input" name="name" defaultValue={screen?.name} maxLength={80} required /></label>
             <button className="btn btn-sm btn-quiet" type="submit">Save name</button>
@@ -1519,17 +1601,22 @@ export function DeckRemote({ scopeKey, returnOnEnd = false, sessions = [] }: { s
         <button type="button" className="btn btn-quiet flex-1" disabled={sending} aria-pressed={screen?.blank} onClick={() => void send({action:"blank"})}>{screen?.blank ? "Show slide" : "Blank screen"}</button>
         <button type="button" className="btn btn-quiet flex-1" disabled={sending} onClick={() => void send({action:"end"})}>End</button>
       </div>
-      <details className="remote-slide-index"><summary>All slides · {titles.length}</summary><ol className="remote-list" aria-label="Every slide">
-        {titles.map((title,i) => <li key={`${i}:${title}`}><button type="button" disabled={sending || !connected} aria-current={i === at ? "step" : undefined} onClick={() => void send({action:"goto",slide:i})}><span className="tnum">{i+1}</span>{title}</button></li>)}
-      </ol></details>
     </> : <div className="remote-row remote-start">
       <button type="button" className="btn btn-primary flex-1" disabled={!connected || sending || starting} onClick={() => void send({action:screen?.resumeSlide != null ? "resume" : "first"})}>
         {screen?.resumeSlide != null ? <RotateCcw className="h-4 w-4" aria-hidden /> : <MonitorPlay className="h-4 w-4" aria-hidden />}
-        {starting ? "Starting on desktop…" : screen?.resumeSlide != null ? "Resume on desktop" : "Start on desktop"}
+        {starting ? "Starting…" : screen?.resumeSlide != null ? "Resume presenting" : "Start presenting"}
       </button>
       {screen?.resumeSlide != null && <button type="button" className="btn btn-quiet" disabled={!connected || sending || starting} onClick={() => void send({action:"first"})}>Start over</button>}
     </div>}
-    <PresentationSettings key={`${screen?.screenId ?? "local"}:${at}`} textEditable={!["Welcome","Countdown"].includes(titles[at])} appearance={style} live={live} onChange={changeStyle} />
+    </div>
+    {/* On a tablet the list is always out beside the controls; on a phone it folds under them. */}
+    {live && <details className="remote-slides" key={wide ? "wide" : "narrow"} open={wide}>
+      <summary>All slides <span className="tnum">{titles.length}</span></summary>
+      <ol className="remote-list" aria-label="Every slide">
+        {titles.map((title,i) => <li key={`${i}:${title}`}><button type="button" disabled={sending || !connected} aria-current={i === at ? "step" : undefined} onClick={() => void send({action:"goto",slide:i})}><span className="tnum">{i+1}</span>{title}</button></li>)}
+      </ol>
+    </details>}
+    <PresentationSettings key={`${screen?.screenId ?? "local"}:${at}`} open={studioOpen} textEditable={!["Welcome","Countdown"].includes(titles[at])} appearance={style} live={live} onChange={changeStyle} />
     {(screen?.canUndo || (!screen && localUndoCount > 0)) && <button type="button" className="btn btn-quiet btn-sm remote-undo" disabled={sending || Boolean(screen && !connected)} onClick={undo}><Undo2 className="h-3.5 w-3.5" aria-hidden /> Undo last edit</button>}
   </div>;
 }

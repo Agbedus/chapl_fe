@@ -914,6 +914,33 @@ to `/app/live` after the command is accepted; the projector remains blank.
 Mobile starts can activate the desktop's already-open Live service page, but
 native browser fullscreen still requires a local gesture on the computer.
 
+**On a tablet and a wide screen.** The operator's board is a console:
+the room beside the questions from 1024px (stacked, room first, below
+that), **Ask question** at the head of the questions it adds to rather
+than in the control room, and the cells under both, the first dozen out
+and the rest behind **All N cells**. The control room's Open check-in
+turns quiet ("Open another") once a service is on air. No "i" and no
+line of instructions on this page: an operator in a service reads
+figures, not help.
+
+An iPad is never a screen (coarse pointer), so it is always the remote,
+and the remote is laid out by its own width (`@container`, on
+`.remote-host` and `.slide-studio-body`): one column on a phone with the
+slide list folded; from 620px the list stands open beside the pad, so
+any slide is one tap; from 1080px, in the studio sheet, the studio is a
+third column. On a touch screen of tablet size the studio opens as a
+sheet over the whole screen; with a mouse it is a 48rem drawer. The
+remote page keeps the studio folded; the sheet opens it, because there
+it is the point.
+
+**Slides added in this pass**: the operator's own **title slides**
+(`texts` in the deck's settings; Let us pray, Worship, Offering and
+Testimonies one press each, or any heading and a line), **today's
+reading** in one press when the message has a scripture reference, the
+church's name over Welcome, where to type the code on the code slide,
+and a blessing on Go in peace (Numbers 6:24, KJV). A question closed
+with no answers leaves the run: it had nothing to show.
+
 ## The notifications inbox
 
 `/app/notifications` is laid out like an inbox: topics down the left
