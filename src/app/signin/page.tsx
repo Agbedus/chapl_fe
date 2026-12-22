@@ -7,7 +7,7 @@ import { SignInForm } from "@/app/signin/form";
 import { Notice } from "@/components/ui/form";
 import { getMe } from "@/lib/session";
 
-export const metadata = { title: "Sign in — Chapl" };
+export const metadata = { title: "Sign in — Christli" };
 
 export default async function SignInPage({
   searchParams,

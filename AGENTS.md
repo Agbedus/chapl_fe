@@ -8,7 +8,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Chapl
+# Christli
+
+The product was called Chapl until December 2026. Everything a person
+reads says Christli; identifiers keep the `chapl` prefix on purpose,
+because renaming them would sign everyone out or lose what devices have
+saved: the cookies (`chapl_token`, `chapl_church`), storage keys
+(`chaplDeck:`, `chaplLivePromptSeen`, …), window events (`chapl:live`,
+`chapl:scroll-lock`, …), cache tags (`chapl:church:`), `CHAPL_API_URL`,
+the package, folder and repository names, and the API's own paths.
 
 Client-side front end for a church management system. Two audiences share one
 app: church/branch administration, and members. Data will come from an external
@@ -935,7 +943,7 @@ the sermon's cover (its YouTube thumbnail when it has none) or the
 event's picture. `metadataBase` in the root layout makes those absolute:
 `SITE_URL`, else Vercel's production host. The way in comes *after* the
 content: Sign in carries `?next=` back to the same thing inside the
-product, and someone already signed in gets **Open in Chapl** instead.
+product, and someone already signed in gets **Open in Christli** instead.
 `/signin` honours `next` for a visitor who turns out to be signed in.
 
 `ShareButton` takes the public path. `SiteNav` takes `sections={false}`

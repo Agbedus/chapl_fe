@@ -15,7 +15,7 @@ import { canWrite as canWriteResource } from "@/lib/access";
 import { requireMe } from "@/lib/session";
 import type { Branch, Cell, CellRow, Dashboard, Paged } from "@/lib/types";
 
-export const metadata = { title: "Cells — Chapl" };
+export const metadata = { title: "Cells — Christli" };
 
 const BAND_TONE = {
   thriving: "var(--emerald)",

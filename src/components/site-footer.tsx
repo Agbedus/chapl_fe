@@ -74,7 +74,7 @@ export function SiteFooter() {
       </div>
 
       <div className="mt-14 border-t border-line pt-6">
-        <p className="text-[13px] text-ink-3">© {new Date().getFullYear()} Chapl</p>
+        <p className="text-[13px] text-ink-3">© {new Date().getFullYear()} Christli</p>
       </div>
       </div>
     </footer>

@@ -10,7 +10,7 @@ import { audienceOptions } from "@/lib/audience";
 import { currentChurchId, requireMe } from "@/lib/session";
 import type { Branch, Cell, Notice, Paged } from "@/lib/types";
 
-export const metadata = { title: "Notices — Chapl" };
+export const metadata = { title: "Notices — Christli" };
 
 const PRIORITY_TONE = {
   normal: "var(--ink-3)",

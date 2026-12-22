@@ -10,7 +10,7 @@ import { api } from "@/lib/api";
 import { requireMe } from "@/lib/session";
 import type { Branch, Paged } from "@/lib/types";
 
-export const metadata = { title: "Import people — Chapl" };
+export const metadata = { title: "Import people — Christli" };
 
 /** Bringing an existing roll in from a spreadsheet. */
 export default async function ImportPage() {

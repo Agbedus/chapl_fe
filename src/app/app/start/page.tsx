@@ -3,7 +3,7 @@ import { Building2, Mail } from "lucide-react";
 
 import { requireMe } from "@/lib/session";
 
-export const metadata = { title: "Get started — Chapl" };
+export const metadata = { title: "Get started — Christli" };
 
 export default async function StartPage() {
   const me = await requireMe("/app/start");
@@ -34,7 +34,7 @@ export default async function StartPage() {
           <Building2 className="h-5 w-5" style={{ color: "var(--violet)" }} strokeWidth={1.8} />
           <p className="mt-4 text-[15px] font-semibold">Start a church</p>
           <p className="mt-1.5 text-[13.5px] leading-[1.6] text-ink-2">
-            Submit your church for verification. Chapl will notify you when the review is complete.
+            Submit your church for verification. Christli will notify you when the review is complete.
           </p>
         </Link>
       </div>

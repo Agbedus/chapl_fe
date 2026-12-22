@@ -1,6 +1,6 @@
 import type { Schemas } from "@/lib/generated/api";
 
-/** Shapes the Chapl API returns. Kept narrow — only what the UI reads. */
+/** Shapes the Christli API returns. Kept narrow — only what the UI reads. */
 
 export type Role = Required<Schemas["Role"]>;
 

@@ -1,5 +1,5 @@
 export const BACKGROUNDS = [
-  { id: 'dots', name: 'Chapl', note: 'Stained-glass dots', theme: 'adaptive', image: null },
+  { id: 'dots', name: 'Christli', note: 'Stained-glass dots', theme: 'adaptive', image: null },
   { id: 'cross', name: 'The cross', note: 'Open sky · quiet faith', theme: 'light', image: '/presentation/cross.jpg' },
   { id: 'glass', name: 'Evening prayer', note: 'A cross at sunset', theme: 'dark', image: '/presentation/glass.jpg' },
   { id: 'sanctuary', name: 'Sanctuary', note: 'Gothic arches · stained glass', theme: 'dark', image: '/presentation/sanctuary.jpg' },

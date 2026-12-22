@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { getMe } from "@/lib/session";
 import { ROLE_LABEL, type InvitationPreview } from "@/lib/types";
 
-export const metadata = { title: "You've been invited — Chapl" };
+export const metadata = { title: "You've been invited — Christli" };
 
 export default async function InvitePage({
   params,

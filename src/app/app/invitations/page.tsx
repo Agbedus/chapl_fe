@@ -11,7 +11,7 @@ import { requireMe } from "@/lib/session";
 import type { Branch, Cell, Invitation, Paged, Role } from "@/lib/types";
 import { ROLE_LABEL } from "@/lib/types";
 
-export const metadata = { title: "Invitations — Chapl" };
+export const metadata = { title: "Invitations — Christli" };
 
 /**
  * Roles a church administrator can hand out from here.

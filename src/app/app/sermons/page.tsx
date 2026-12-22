@@ -23,7 +23,7 @@ type Row = {
   is_published: boolean;
 };
 
-export const metadata = { title: "Sermons — Chapl" };
+export const metadata = { title: "Sermons — Christli" };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 

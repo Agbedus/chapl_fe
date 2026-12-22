@@ -14,7 +14,7 @@ import { requireMe } from "@/lib/session";
 
 type Request = Schemas["CareRequestRead"];
 
-export const metadata = { title: "Care — Chapl" };
+export const metadata = { title: "Care — Christli" };
 
 /* ------------------------------------------------------------------ */
 /* the filters                                                         */

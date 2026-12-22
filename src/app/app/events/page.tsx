@@ -10,7 +10,7 @@ import { audienceOptions } from "@/lib/audience";
 import { currentChurchId, requireMe } from "@/lib/session";
 import type { Branch, Cell, ChurchEvent, Paged } from "@/lib/types";
 
-export const metadata = { title: "Calendar — Chapl" };
+export const metadata = { title: "Calendar — Christli" };
 
 const TYPE_TONE: Record<string, string> = {
   service: "var(--cobalt)",

@@ -26,7 +26,7 @@ import { api } from "@/lib/api";
 import type { Schemas } from "@/lib/generated/api";
 import { requireMe } from "@/lib/session";
 
-export const metadata = { title: "Notifications — Chapl" };
+export const metadata = { title: "Notifications — Christli" };
 
 type Item = Schemas["NotificationRead"];
 

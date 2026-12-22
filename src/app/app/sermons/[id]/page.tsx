@@ -11,7 +11,7 @@ import { requireMe } from "@/lib/session";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export const metadata = { title: "Sermon — Chapl" };
+export const metadata = { title: "Sermon — Christli" };
 
 /**
  * One sermon: watch or listen, the passage, the notes, keep it, pass it

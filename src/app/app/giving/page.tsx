@@ -10,7 +10,7 @@ import { api } from "@/lib/api";
 import { requireMe } from "@/lib/session";
 import type { Dashboard, Paged, Person } from "@/lib/types";
 
-export const metadata = { title: "Giving — Chapl" };
+export const metadata = { title: "Giving — Christli" };
 
 const TONES = [
   "var(--emerald)", "var(--teal)", "var(--cobalt)",

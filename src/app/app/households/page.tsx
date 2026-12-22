@@ -10,7 +10,7 @@ import type { Schemas } from "@/lib/generated/api";
 import { requireMe } from "@/lib/session";
 import type { Paged, Person } from "@/lib/types";
 
-export const metadata = { title: "Households — Chapl" };
+export const metadata = { title: "Households — Christli" };
 
 /**
  * Families.

@@ -130,7 +130,7 @@ export function NavIsland({
     };
   }, [open]);
 
-  const where = LINKS.find((l) => l.key === active)?.label ?? "Chapl";
+  const where = LINKS.find((l) => l.key === active)?.label ?? "Christli";
   const close = () => setOpen(false);
 
   return (
@@ -139,7 +139,7 @@ export function NavIsland({
 
       <div className="island">
         <div className="island-bar">
-          <Link href="/" aria-label="Chapl home" className="island-logo shrink-0">
+          <Link href="/" aria-label="Christli home" className="island-logo shrink-0">
             <Logo />
           </Link>
 

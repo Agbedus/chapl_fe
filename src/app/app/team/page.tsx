@@ -13,7 +13,7 @@ import type {
 } from "@/lib/types";
 import { ROLE_BLURB, ROLE_LABEL, ROLE_SCOPE } from "@/lib/types";
 
-export const metadata = { title: "Team — Chapl" };
+export const metadata = { title: "Team — Christli" };
 
 /**
  * Roles a church can grant. Platform roles are absent because they are

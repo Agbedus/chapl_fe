@@ -19,7 +19,7 @@ import { currentChurchId, requireMe } from "@/lib/session";
 import type { Church, PersonProfile } from "@/lib/types";
 import { ROLE_BLURB, ROLE_LABEL } from "@/lib/types";
 
-export const metadata = { title: "Your account — Chapl" };
+export const metadata = { title: "Your account — Christli" };
 
 const GIVING_TONES = [
   "var(--emerald)", "var(--teal)", "var(--cobalt)",
@@ -452,11 +452,11 @@ export default async function AccountPage() {
 
             <Panel
               title="Phones getting notifications"
-              lede={pushOn ? "Signed in to the Chapl app" : "Phone notifications are not switched on for this server yet"}
+              lede={pushOn ? "Signed in to the Christli app" : "Phone notifications are not switched on for this server yet"}
               accent="var(--gold)"
             >
               {phones.length === 0 ? (
-                <Empty>None yet. Sign in to the Chapl app on your phone and it will appear here.</Empty>
+                <Empty>None yet. Sign in to the Christli app on your phone and it will appear here.</Empty>
               ) : (
                 <ul className="space-y-1.5">
                   {phones.map((d) => (

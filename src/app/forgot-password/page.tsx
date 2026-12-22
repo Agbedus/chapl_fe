@@ -4,7 +4,7 @@ import { requestReset } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth-shell";
 import { ForgotForm } from "@/app/forgot-password/form";
 
-export const metadata = { title: "Reset your password — Chapl" };
+export const metadata = { title: "Reset your password — Christli" };
 
 export default function ForgotPasswordPage() {
   return (

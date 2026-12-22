@@ -31,7 +31,7 @@ const chapters = [
     id: "one",
     rail: "One person",
     title: "It starts with one.",
-    body: "Every church is somebody's name first. Chapl keeps their record, their Sundays and their cell, and notices when they go quiet.",
+    body: "Every church is somebody's name first. Christli keeps their record, their Sundays and their cell, and notices when they go quiet.",
   },
   {
     id: "cell",

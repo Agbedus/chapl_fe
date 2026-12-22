@@ -18,7 +18,7 @@ import { requireMe } from "@/lib/session";
 import type { Paged, Person } from "@/lib/types";
 import { PersonLink } from "@/components/person";
 
-export const metadata = { title: "Household — Chapl" };
+export const metadata = { title: "Household — Christli" };
 
 const ROLE: Record<string, string> = {
   head: "Head of household",

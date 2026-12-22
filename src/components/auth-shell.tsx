@@ -28,7 +28,7 @@ export function AuthShell({
     <div className="min-h-screen grid lg:grid-cols-2">
       <div className="flex items-center justify-center px-6 py-14">
         <div className="w-full max-w-[380px]">
-          <Link href="/" className="inline-flex" aria-label="Chapl home">
+          <Link href="/" className="inline-flex" aria-label="Christli home">
             <Logo />
           </Link>
 

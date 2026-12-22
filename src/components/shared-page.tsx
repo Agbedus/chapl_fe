@@ -69,14 +69,14 @@ function JoinIn({ church, inApp, signedIn }: { church: string; inApp: string; si
   if (signedIn) {
     return (
       <section className="text-center">
-        <p className="text-[15px] text-ink-2">Open it in Chapl to keep it, set a reminder and see the rest.</p>
-        <Link href={inApp} className="btn btn-primary mt-5">Open in Chapl</Link>
+        <p className="text-[15px] text-ink-2">Open it in Christli to keep it, set a reminder and see the rest.</p>
+        <Link href={inApp} className="btn btn-primary mt-5">Open in Christli</Link>
       </section>
     );
   }
   return (
     <section className="text-center">
-      <p className="eyebrow text-cobalt">{church} uses Chapl</p>
+      <p className="eyebrow text-cobalt">{church} uses Christli</p>
       <h2 className="head mt-3 text-[clamp(1.5rem,3vw,2rem)] text-ink">Part of the church?</h2>
       <p className="mx-auto mt-3 max-w-md text-[15px] text-ink-2">
         Sign in to keep this, set a reminder, check in on Sunday and hear what is happening across your branch.

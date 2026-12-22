@@ -82,7 +82,7 @@ const COMMON = new Set([
   // The ones a congregation picks.
   "jesus", "jesus123", "jesus1234", "jesuschrist", "godisgood", "godislove",
   "blessed", "blessed123", "hallelujah", "amenamen", "faithful", "church",
-  "church123", "emmanuel", "praisegod", "ghana123", "accra123", "chapl123",
+  "church123", "emmanuel", "praisegod", "ghana123", "accra123", "chapl123", "christli123",
 ]);
 
 /** Keyboard rows, for runs like `qwertyui` that are not alphabetical. */

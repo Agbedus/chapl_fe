@@ -1,5 +1,5 @@
 /**
- * The one door to the Chapl API.
+ * The one door to the Christli API.
  *
  * Every call is made **server side**. The access token lives in an
  * httpOnly cookie that browser JavaScript cannot read, so a script
@@ -199,7 +199,7 @@ export async function api<T>(
   } catch {
     return {
       ok: false,
-      error: { status: 0, detail: "Could not reach the Chapl API." },
+      error: { status: 0, detail: "Could not reach the Christli API." },
     };
   }
 

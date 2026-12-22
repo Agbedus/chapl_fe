@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import type { Schemas } from "@/lib/generated/api";
 import { currentChurchId, requireMe } from "@/lib/session";
 
-export const metadata = { title: "Your church — Chapl" };
+export const metadata = { title: "Your church — Christli" };
 
 type Branch = Schemas["BranchAbout"];
 

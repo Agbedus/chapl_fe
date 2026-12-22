@@ -6,7 +6,7 @@ import { AuthShell } from "@/components/auth-shell";
 import { RegisterForm } from "@/app/register/form";
 import { getMe } from "@/lib/session";
 
-export const metadata = { title: "Create an account — Chapl" };
+export const metadata = { title: "Create an account — Christli" };
 
 export default async function RegisterPage() {
   if (await getMe()) redirect("/app");

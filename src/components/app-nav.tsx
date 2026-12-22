@@ -385,7 +385,7 @@ export function AppNav({
           <span className="block truncate text-[13px] font-semibold text-ink">
             {churchName ?? "All churches"}
           </span>
-          <span className="block truncate text-[11px] text-ink-3">Chapl</span>
+          <span className="block truncate text-[11px] text-ink-3">Christli</span>
         </span>
 
         <button

@@ -2,7 +2,7 @@ import { AuthShell } from "@/components/auth-shell";
 import { VerifyForm } from "@/app/verify/form";
 import { resendOtp, verifyOtp } from "@/app/actions/auth";
 
-export const metadata = { title: "Confirm your email — Chapl" };
+export const metadata = { title: "Confirm your email — Christli" };
 
 export default async function VerifyPage({
   searchParams,

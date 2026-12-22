@@ -10,7 +10,7 @@ import { api } from "@/lib/api";
 import { requireMe } from "@/lib/session";
 import type { Branch, Department, Paged } from "@/lib/types";
 
-export const metadata = { title: "Departments — Chapl" };
+export const metadata = { title: "Departments — Christli" };
 
 /** Ministry teams cycle the palette so a roster is identifiable at a glance. */
 const TONES = [

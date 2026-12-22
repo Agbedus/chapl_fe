@@ -14,7 +14,7 @@ import type { Schemas } from "@/lib/generated/api";
 import { canAdminChurch, currentChurchId, requireMe } from "@/lib/session";
 import type { Branch, Church, Notice, Paged } from "@/lib/types";
 
-export const metadata = { title: "Live service — Chapl" };
+export const metadata = { title: "Live service — Christli" };
 
 type Live = Schemas["LiveService"];
 

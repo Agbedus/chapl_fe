@@ -15,7 +15,7 @@ import { canAdminChurch, currentChurchId, requireMe } from "@/lib/session";
 import type { ChurchStats, Dashboard, Department, Paged, Person } from "@/lib/types";
 import { CHURCH_STATUS_LABEL, CHURCH_STATUS_TONE } from "@/lib/types";
 
-export const metadata = { title: "Church — Chapl" };
+export const metadata = { title: "Church — Christli" };
 
 const GIVING_TONES = [
   "var(--emerald)", "var(--teal)", "var(--cobalt)",

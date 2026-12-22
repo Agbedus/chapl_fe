@@ -33,7 +33,7 @@ export function PresentationSettings({ appearance, onChange, live, textEditable 
       </div>
       <fieldset><legend>Background · landscape</legend>
         {(['light', 'dark', 'adaptive'] as const).map(theme => <div className="presentation-theme-group" key={theme}>
-          <h3>{theme === 'light' ? 'Light themes' : theme === 'dark' ? 'Dark themes' : 'Chapl signature'}</h3>
+          <h3>{theme === 'light' ? 'Light themes' : theme === 'dark' ? 'Dark themes' : 'Christli signature'}</h3>
           <div className="presentation-swatches">
             {BACKGROUNDS.filter(b => b.theme === theme).map(b => <button type="button" key={b.id} aria-pressed={b.id === appearance.background} onClick={() => onChange({background:b.id, mode:theme === 'adaptive' ? 'auto' : theme})}>
               <span className="presentation-swatch" style={b.image ? {backgroundImage:`url(${b.image})`} : undefined}>{!b.image && <span className="presentation-dot-mark" aria-hidden="true">{Array.from({length:9},(_,i)=><i key={i} />)}</span>}</span>

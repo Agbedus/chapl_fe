@@ -16,7 +16,7 @@ import {
   CHURCH_STATUS_LABEL, CHURCH_STATUS_TONE, type Church, type Paged, type Person,
 } from "@/lib/types";
 
-export const metadata = { title: "Verification — Chapl" };
+export const metadata = { title: "Verification — Christli" };
 
 /**
  * The platform's queue.

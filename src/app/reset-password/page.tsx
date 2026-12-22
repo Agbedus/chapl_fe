@@ -5,7 +5,7 @@ import { AuthShell } from "@/components/auth-shell";
 import { ResetForm } from "@/app/reset-password/form";
 import { Notice } from "@/components/ui/form";
 
-export const metadata = { title: "Choose a new password — Chapl" };
+export const metadata = { title: "Choose a new password — Christli" };
 
 export default async function ResetPasswordPage({
   searchParams,

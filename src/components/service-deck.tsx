@@ -1179,7 +1179,7 @@ function NewHereSlide({ live }: { live: Live | null }) {
       <p className="ps-title">You are welcome.</p>
       {code ? (
         <>
-          <p className="ps-lede">Check in with this code in Chapl</p>
+          <p className="ps-lede">Check in with this code in Christli</p>
           <div className="ps-code ps-code-small">
             <DotNumeral value={code} label={`Check-in code ${code}`} />
           </div>

@@ -14,7 +14,7 @@ import { turnoutColour } from "@/lib/palette";
 import { requireMe } from "@/lib/session";
 import type { Dashboard, ServiceDetail } from "@/lib/types";
 
-export const metadata = { title: "Attendance — Chapl" };
+export const metadata = { title: "Attendance — Christli" };
 
 const BANDS = ["thriving", "steady", "at risk"] as const;
 // The dashboard's bands, in the dashboard's colours: steady is gold there.

@@ -34,7 +34,7 @@ function cover(s: Sermon): string | undefined {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const s = await load((await params).id);
-  if (!s) return { title: "Sermon — Chapl" };
+  if (!s) return { title: "Sermon — Christli" };
   const description = clip(s.description) ?? byline(s);
   const image = cover(s);
   return {

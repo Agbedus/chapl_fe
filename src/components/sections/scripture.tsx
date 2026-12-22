@@ -65,7 +65,7 @@ export function Scripture() {
         </blockquote>
 
         <p className="mx-auto mt-9 max-w-md text-[15px] leading-[1.65] text-ink-2">
-          One body, and every one of them a name. That is why Chapl counts the
+          One body, and every one of them a name. That is why Christli counts the
           way it does: the whole church on one screen, and not one person
           rounded away inside it.
         </p>

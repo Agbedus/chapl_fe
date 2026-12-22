@@ -25,9 +25,9 @@ const site =
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: "Chapl — one church, every branch, every name",
+  title: "Christli — one church, every branch, every name",
   description:
-    "Chapl holds a multi-site church in one place: branches and cell groups, attendance and sermons, birthdays and follow-ups — plus a door in for every member.",
+    "Christli holds a multi-site church in one place: branches and cell groups, attendance and sermons, birthdays and follow-ups — plus a door in for every member.",
 };
 
 // `cover` lets the page run under a phone's notch and home indicator, which

@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
 import { requireMe } from "@/lib/session";
 import type { Branch, Cell, Membership, Paged, Person } from "@/lib/types";
 
-export const metadata = { title: "Take the register — Chapl" };
+export const metadata = { title: "Take the register — Christli" };
 
 /*
  * How much of the roll to ask for.

@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 
 /**
- * Who stands behind Chapl's legal pages, in one place, so the privacy
+ * Who stands behind Christli's legal pages, in one place, so the privacy
  * policy, the terms and the licence agreement cannot name three
  * different operators. Some of these are working defaults the owner
  * chose to publish now and revisit with a lawyer: the operator's name,
@@ -101,7 +101,7 @@ export function LegalPage({
               </Link>
             ))}
             <Link href="/" className="text-ink-3 hover:text-ink hover:underline">
-              Back to Chapl
+              Back to Christli
             </Link>
           </nav>
         </div>

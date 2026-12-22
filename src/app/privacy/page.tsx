@@ -4,9 +4,9 @@ import Link from "next/link";
 import { B, Bullets, Contact, Item, LEGAL, LegalPage, Section } from "@/components/legal";
 
 export const metadata: Metadata = {
-  title: "Privacy policy — Chapl",
+  title: "Privacy policy — Christli",
   description:
-    "What Chapl collects for your church, why, who can see it, how long it is kept, your rights, and how to delete your account.",
+    "What Christli collects for your church, why, who can see it, how long it is kept, your rights, and how to delete your account.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -15,26 +15,26 @@ export const metadata: Metadata = {
  * and for anyone a church invites. Written from what the API, the phone
  * app and this site actually store and send; when one of them starts
  * collecting something new, this page is part of that change. Who runs
- * Chapl, and the law it answers to, come from `LEGAL`.
+ * Christli, and the law it answers to, come from `LEGAL`.
  */
 export default function PrivacyPage() {
   return (
     <LegalPage eyebrow="Privacy" title="Privacy policy" path="/privacy">
       <p>
-        Chapl is an app for churches and their members: the church keeps its people, branches,
+        Christli is an app for churches and their members: the church keeps its people, branches,
         cells and Sundays in it, and members use it to check in, hear sermons, see what is on and
-        ask for prayer. This policy explains what Chapl holds about you, why, who can see it, how
-        long we keep it, and the choices and rights you have. It covers the Chapl phone apps and this
-        website (together, &ldquo;Chapl&rdquo;).
+        ask for prayer. This policy explains what Christli holds about you, why, who can see it, how
+        long we keep it, and the choices and rights you have. It covers the Christli phone apps and this
+        website (together, &ldquo;Christli&rdquo;).
       </p>
       <p>
-        Chapl is run by {LEGAL.operator}, {LEGAL.address} (&ldquo;we&rdquo;, &ldquo;us&rdquo;). For
+        Christli is run by {LEGAL.operator}, {LEGAL.address} (&ldquo;we&rdquo;, &ldquo;us&rdquo;). For
         anything in this policy, write to <Contact />.
       </p>
 
       <Section id="glance" title="At a glance">
         <Bullets>
-          <li>Your church puts you in Chapl; we run the service it lives in.</li>
+          <li>Your church puts you in Christli; we run the service it lives in.</li>
           <li>We collect what is needed to run a church: who you are, where you belong, when you came, and what you ask for.</li>
           <li>Church leaders see what their role needs. Other members see very little.</li>
           <li>We never sell your information, show ads, or track you across other apps or sites.</li>
@@ -44,9 +44,9 @@ export default function PrivacyPage() {
 
       <Section id="scope" title="What this policy covers">
         <p>
-          It covers personal information we handle through Chapl: the iPhone, iPad and Android apps, this
-          website, and email we send or receive about them. It does not cover other sites and services Chapl
-          links to, or what your church does outside Chapl, such as paper registers or its own website.
+          It covers personal information we handle through Christli: the iPhone, iPad and Android apps, this
+          website, and email we send or receive about them. It does not cover other sites and services Christli
+          links to, or what your church does outside Christli, such as paper registers or its own website.
           Where this policy says &ldquo;personal information&rdquo; it means information that identifies you,
           or could reasonably be used to.
         </p>
@@ -54,12 +54,12 @@ export default function PrivacyPage() {
 
       <Section id="who" title="Who is responsible for your information">
         <p>
-          Chapl works for your <B>church</B>. You are on Chapl because your church invited you, or
+          Christli works for your <B>church</B>. You are on Christli because your church invited you, or
           because you registered a church yourself. For the records your church keeps about its
           members — membership, attendance, giving, care notes — <B>your church is the data
           controller</B>: it decides what to record and why, and we process that information on its
           behalf and on its instructions. For your account itself, and for running, securing and
-          improving Chapl, <B>we are the data controller</B>.
+          improving Christli, <B>we are the data controller</B>.
         </p>
         <p>
           If you have a question about what your church records about you, you can ask your church
@@ -71,7 +71,7 @@ export default function PrivacyPage() {
         <dl className="border-b border-line">
           <Item what="Your account">
             Email address, name and password. The password is stored only as a one-way hash; nobody at
-            Chapl or your church can read it.
+            Christli or your church can read it.
           </Item>
           <Item what="Contact details">
             Phone number, address, town and an emergency contact, which you or your church add, so the
@@ -101,7 +101,7 @@ export default function PrivacyPage() {
             can include sensitive personal matters, including about your health.
           </Item>
           <Item what="Giving">
-            Gifts your church records against you: the amount, date and what it was for. Chapl does not
+            Gifts your church records against you: the amount, date and what it was for. Christli does not
             take payments or hold card or bank details. A gift marked anonymous is kept against you but
             left off what others see.
           </Item>
@@ -115,7 +115,7 @@ export default function PrivacyPage() {
           </Item>
           <Item what="Device information">
             Standard technical details sent with every request: app version, operating system, language and
-            time zone, and the IP address. We use them to run, secure and fix Chapl, not to identify you
+            time zone, and the IP address. We use them to run, secure and fix Christli, not to identify you
             across other services.
           </Item>
           <Item what="Notification settings">
@@ -154,7 +154,7 @@ export default function PrivacyPage() {
         <p>
           Church life involves information the law treats as especially sensitive: religious belief and
           practice, health (in prayer and care requests), marital status and information about children.
-          We handle it only to provide Chapl to your church, we keep it behind the roles your church grants,
+          We handle it only to provide Christli to your church, we keep it behind the roles your church grants,
           and we never use it for advertising, profiling or anything unrelated to caring for the church. Give
           only what you are comfortable sharing: you decide what to write in a care request, and you can keep
           one private to the pastors.
@@ -164,7 +164,7 @@ export default function PrivacyPage() {
       <Section id="why" title="Why we use it, and on what basis">
         <Bullets>
           <li>
-            <B>To provide Chapl</B> to you and your church: your account, your church&rsquo;s records,
+            <B>To provide Christli</B> to you and your church: your account, your church&rsquo;s records,
             check-in, events, sermons, notices, care and the notifications that go with them. This is
             necessary to provide the service you and your church signed up for.
           </li>
@@ -175,12 +175,12 @@ export default function PrivacyPage() {
             organisation with its members, or on your consent.
           </li>
           <li>
-            <B>To keep Chapl and your account safe</B>: to stop password guessing, investigate misuse
+            <B>To keep Christli and your account safe</B>: to stop password guessing, investigate misuse
             and keep an audit trail. This is in our legitimate interests and yours.
           </li>
           <li>
             <B>To talk to you about your account</B>: confirmation codes, password resets, invitations
-            and notices of changes to Chapl or these documents. We do not send marketing.
+            and notices of changes to Christli or these documents. We do not send marketing.
           </li>
           <li>
             <B>To meet legal obligations</B>, and to establish or defend legal claims.
@@ -256,7 +256,7 @@ export default function PrivacyPage() {
             serious harm.
           </li>
           <li>
-            <B>A successor</B>, if Chapl is merged, sold or transferred. The new operator would be bound
+            <B>A successor</B>, if Christli is merged, sold or transferred. The new operator would be bound
             by this policy, and we would tell you before your information came under a different policy.
           </li>
         </Bullets>
@@ -287,7 +287,7 @@ export default function PrivacyPage() {
           <li>Your account and profile: for as long as you have an account.</li>
           <li>
             Church records (attendance, giving, care and history): for as long as your church uses
-            Chapl. When you leave, or delete your account, the church keeps them without your name.
+            Christli. When you leave, or delete your account, the church keeps them without your name.
           </li>
           <li>Sign-in attempts: until your account is deleted.</li>
           <li>Emails we send: the message is cleared once delivered.</li>
@@ -296,7 +296,7 @@ export default function PrivacyPage() {
             information can survive in a backup for that long.
           </li>
           <li>
-            If your church stops using Chapl, its records are deleted when it asks us to.
+            If your church stops using Christli, its records are deleted when it asks us to.
           </li>
         </Bullets>
       </Section>
@@ -375,7 +375,7 @@ export default function PrivacyPage() {
 
       <Section id="children" title="Children">
         <p>
-          Chapl is not meant for children under {LEGAL.minimumAge} without a parent&rsquo;s or
+          Christli is not meant for children under {LEGAL.minimumAge} without a parent&rsquo;s or
           guardian&rsquo;s involvement. A church that records a younger member does so with their
           parent&rsquo;s or guardian&rsquo;s permission and is responsible for it. If you believe a
           child has an account they should not have, contact us and we will remove it.
@@ -392,8 +392,8 @@ export default function PrivacyPage() {
 
       <Section id="links" title="Other sites and services">
         <p>
-          Chapl links to and embeds services we do not run, such as YouTube, maps, WhatsApp and your
-          phone&rsquo;s dialler. Following a link leaves Chapl, and the other service&rsquo;s privacy policy
+          Christli links to and embeds services we do not run, such as YouTube, maps, WhatsApp and your
+          phone&rsquo;s dialler. Following a link leaves Christli, and the other service&rsquo;s privacy policy
           applies from there. We do not control them and are not responsible for what they do.
         </p>
       </Section>

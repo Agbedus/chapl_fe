@@ -5,7 +5,7 @@ import { NewChurchForm } from "@/app/app/church/new/form";
 import { Notice } from "@/components/ui/form";
 import { requireMe } from "@/lib/session";
 
-export const metadata = { title: "Create a church — Chapl" };
+export const metadata = { title: "Create a church — Christli" };
 
 export default async function NewChurchPage() {
   const me = await requireMe("/app/church/new");

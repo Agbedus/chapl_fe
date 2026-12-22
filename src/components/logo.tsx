@@ -28,7 +28,7 @@ export function Logo({
         viewBox="0 0 24 24"
         className="h-[19px] w-[19px] shrink-0"
         role="img"
-        aria-label={markOnly ? "Chapl" : undefined}
+        aria-label={markOnly ? "Christli" : undefined}
         aria-hidden={markOnly ? undefined : true}
       >
         <path
@@ -45,7 +45,7 @@ export function Logo({
 
       {!markOnly && (
         <span className="font-display text-[17px] font-semibold tracking-[-0.02em] text-ink">
-          Chapl
+          Christli
         </span>
       )}
     </span>

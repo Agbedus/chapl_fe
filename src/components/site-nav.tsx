@@ -50,7 +50,7 @@ export async function SiteNav({
     <header className="sticky top-0 z-50 h-16">
       <div className="mx-auto flex h-full max-w-6xl items-center px-3 sm:px-6">
         <div className="site-bar flex h-12 w-full items-center justify-between gap-4 pl-4 pr-1.5">
-          <Link href="/" aria-label="Chapl home" className="shrink-0">
+          <Link href="/" aria-label="Christli home" className="shrink-0">
             <Logo />
           </Link>
 

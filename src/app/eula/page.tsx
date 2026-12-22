@@ -4,8 +4,8 @@ import Link from "next/link";
 import { B, Bullets, Contact, LEGAL, LegalPage, Loud, Section } from "@/components/legal";
 
 export const metadata: Metadata = {
-  title: "Licence agreement — Chapl",
-  description: "The end user licence agreement for the Chapl apps on iPhone and Android.",
+  title: "Licence agreement — Christli",
+  description: "The end user licence agreement for the Christli apps on iPhone and Android.",
   alternates: { canonical: "/eula" },
 };
 
@@ -23,8 +23,8 @@ export default function EulaPage() {
     <LegalPage eyebrow="Licence" title="End user licence agreement" path="/eula">
       <p>
         This agreement is between you and {LEGAL.operator}, {LEGAL.address} (&ldquo;we&rdquo;,
-        &ldquo;us&rdquo;), and covers the Chapl app for iPhone, iPad and Android (&ldquo;the App&rdquo;).
-        By downloading, installing or using the App you agree to it. Your use of the Chapl service through
+        &ldquo;us&rdquo;), and covers the Christli app for iPhone, iPad and Android (&ldquo;the App&rdquo;).
+        By downloading, installing or using the App you agree to it. Your use of the Christli service through
         the App is also governed by our <Link href="/terms" className={link}>terms of service</Link> and{" "}
         <Link href="/privacy" className={link}>privacy policy</Link>.
       </p>
@@ -63,7 +63,7 @@ export default function EulaPage() {
         <p>
           The App asks for as little as it can. It opens your photos or camera only when you choose to add a
           profile photo, may ask to send notifications such as Sunday and event reminders, and uses the
-          internet to talk to Chapl. It does not use your location, contacts or microphone. You can change
+          internet to talk to Christli. It does not use your location, contacts or microphone. You can change
           these permissions in your phone&rsquo;s settings at any time; some features will not work without
           them.
         </p>
@@ -71,7 +71,7 @@ export default function EulaPage() {
 
       <Section id="data" title="2B. Your data and content">
         <p>
-          What you and your church put into Chapl is yours, as the{" "}
+          What you and your church put into Christli is yours, as the{" "}
           <Link href="/terms" className={link}>terms of service</Link> say; this agreement gives us no more
           rights over it. How it is handled is set out in the{" "}
           <Link href="/privacy" className={link}>privacy policy</Link>. Removing the App does not delete your

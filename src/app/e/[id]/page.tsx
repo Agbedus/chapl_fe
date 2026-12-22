@@ -27,7 +27,7 @@ function when(e: ChurchEvent): string {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const e = await load((await params).id);
-  if (!e) return { title: "Event — Chapl" };
+  if (!e) return { title: "Event — Christli" };
   const line = [when(e), e.location].filter(Boolean).join(" · ");
   const description = clip(e.description) ? `${line}. ${clip(e.description, 140)}` : line;
   return {

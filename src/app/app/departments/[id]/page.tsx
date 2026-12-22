@@ -25,7 +25,7 @@ type Server = {
   joined_date: string | null;
 };
 
-export const metadata = { title: "Department — Chapl" };
+export const metadata = { title: "Department — Christli" };
 
 /**
  * One team, and who is on it.

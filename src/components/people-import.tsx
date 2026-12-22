@@ -95,7 +95,7 @@ export function PeopleImport({ action, branches }: { action: Action; branches: {
           )}
           <a
             href={`data:text/csv;charset=utf-8,${encodeURIComponent(TEMPLATE)}`}
-            download="chapl-people-template.csv"
+            download="christli-people-template.csv"
             className="text-[12px] text-ink-3 hover:underline"
           >
             Download a template

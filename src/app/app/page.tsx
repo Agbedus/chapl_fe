@@ -22,7 +22,7 @@ import { CHURCH_STATUS_LABEL, CHURCH_STATUS_TONE, ROLE_LABEL } from "@/lib/types
 import type { ChurchStatus } from "@/lib/types";
 import type { Dashboard, Invitation, Me, Paged } from "@/lib/types";
 
-export const metadata = { title: "Dashboard — Chapl" };
+export const metadata = { title: "Dashboard — Christli" };
 
 /** One line of the platform's recent activity — see the audit page for the whole trail. */
 type Activity = {

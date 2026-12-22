@@ -8,7 +8,7 @@ import { Stopped } from "@/components/landing/stop";
 
 const QUESTIONS = [
   {
-    q: "Who is Chapl for?",
+    q: "Who is Christli for?",
     a: "Churches that meet in more than one place, or have more people than one office can keep in its head. It works for a single branch too, and grows when you open the next one.",
   },
   {

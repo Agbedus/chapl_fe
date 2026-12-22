@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------------------------------------------------------------
-   Chapl tokens
+   Christli tokens
    Palette derived from stained glass: saturated jewel colours held
    in dark leading, read against white light. Colour is never
    decoration here — each hue is bound to one domain of church life.

@@ -13,7 +13,7 @@ import { canWrite as canWriteResource } from "@/lib/access";
 import { currentChurchId, requireMe } from "@/lib/session";
 import type { Branch, BranchRow, Dashboard, Paged } from "@/lib/types";
 
-export const metadata = { title: "Branches — Chapl" };
+export const metadata = { title: "Branches — Christli" };
 
 /** The branch plus whatever the dashboard already counted for it. */
 type Row = Branch & Partial<Pick<BranchRow, "cells" | "members" | "present" | "turnout">>;
