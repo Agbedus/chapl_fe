@@ -24,7 +24,7 @@ export const LEGAL = {
   dataLaw: "Ghana's Data Protection Act, 2012 (Act 843)",
   regulator: "the Data Protection Commission of Ghana (dataprotection.org.gh)",
   courts: "the courts of Accra, Ghana",
-  updated: "6 November 2026",
+  updated: "22 December 2026",
 } as const;
 
 /** The support address as a link. */
@@ -70,7 +70,7 @@ export function LegalPage({
   return (
     <>
       <SiteNav sections={false} />
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <div className="mx-auto w-full max-w-6xl px-6 pb-20 pt-10 sm:pt-14">
           <header className="max-w-3xl">
             <p className="eyebrow text-cobalt">{eyebrow}</p>

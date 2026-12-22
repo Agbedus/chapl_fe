@@ -600,7 +600,7 @@ export default async function ChurchPage({
           {/* Two questions about growth that the dashboard's single
               cumulative line cannot answer at once: how big is it, and
               is it still growing. */}
-          <section className="grid gap-3 lg:grid-cols-2">
+          <section className="grid gap-3 md:grid-cols-2">
             <Panel
               title="How it grew"
               accent="var(--cobalt)"

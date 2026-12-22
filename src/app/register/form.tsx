@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 
 import type { FormState } from "@/app/actions/auth";
@@ -8,8 +9,11 @@ import { PasswordField } from "@/components/ui/password";
 
 export function RegisterForm({
   action,
+  minimumAge,
 }: {
   action: (prev: FormState, data: FormData) => Promise<FormState>;
+  /** From `LEGAL`, which is a server module, so it is passed in. */
+  minimumAge: number;
 }) {
   const [state, formAction] = useActionState(action, {});
 
@@ -35,6 +39,15 @@ export function RegisterForm({
         avoidFields={["email", "full_name"]}
         error={state.fieldErrors?.password}
       />
+      {/* Said before the press, not buried in a footer: creating an
+          account is agreeing to the terms, and the age the policy sets. */}
+      <p className="text-[12px] leading-relaxed text-ink-3">
+        By creating an account you agree to the{" "}
+        <Link href="/terms" className="text-ink-2 underline underline-offset-2 hover:text-ink">Terms of service</Link>{" "}
+        and confirm you are {minimumAge} or older. The{" "}
+        <Link href="/privacy" className="text-ink-2 underline underline-offset-2 hover:text-ink">Privacy policy</Link>{" "}
+        says what happens to your details.
+      </p>
       <Submit>Create account</Submit>
 
       <p className="text-[12px] leading-relaxed text-ink-3">

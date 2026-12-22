@@ -98,6 +98,12 @@ export function Story() {
   useGSAP(
     () => {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // The Sunday hold pins the page and feeds the wheel to the count. It is
+      // for a mouse on a wide screen: a landscape iPad is as wide as a laptop
+      // but is driven by a thumb, and pinning a thumb is worse than a plain
+      // scroll-driven fill.
+      const holdable = () =>
+        window.innerWidth >= 1024 && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
       const panels = gsap.utils.toArray<HTMLElement>("[data-chapter]");
 
       // Each chapter morphs the stage from the scene before it to its own,
@@ -209,7 +215,7 @@ export function Story() {
         const vh = window.innerHeight;
         const top = sunday.getBoundingClientRect().top;
         let fill: number;
-        if (reduce || window.innerWidth < 1024) {
+        if (reduce || !holdable()) {
           if (hold.phase === "holding") setPhase("idle");
           hold.phase = "idle";
           fill = Math.min(1, Math.max(0, (vh - top) / Math.max(1, sunday.offsetHeight)));

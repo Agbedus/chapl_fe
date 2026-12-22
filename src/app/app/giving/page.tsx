@@ -207,7 +207,7 @@ export default async function GivingPage({
       </section>
 
       {/* ---------------- the flow, then what it was for ---------------- */}
-      <section className="grid gap-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <section className="grid gap-2 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Panel
           title="Month by month"
           accent="var(--emerald)"

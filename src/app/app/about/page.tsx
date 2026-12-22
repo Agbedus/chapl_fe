@@ -1,6 +1,8 @@
 import { ArrowUpRight, Globe, Mail, MapPin, Navigation, Phone } from "lucide-react";
 
 import { ChurchMap } from "@/components/church-map";
+import { MapGate } from "@/components/consent";
+import { consentCookie } from "@/lib/consent-server";
 import { PhoneLink } from "@/components/contact";
 import { DotFigure } from "@/components/dot-figure";
 import { Empty, Page, PageHead } from "@/components/panels";
@@ -110,6 +112,7 @@ export default async function AboutChurchPage() {
     );
   }
   const result = await api<Schemas["ChurchAbout"]>(`/churches/${churchId}/about`);
+  const consent = await consentCookie();
   if (!result.ok) {
     return (
       <Page>
@@ -227,6 +230,7 @@ export default async function AboutChurchPage() {
         ) : (
           <div className={pinned.length >= 2 ? "church-split" : undefined}>
             {pinned.length >= 2 && (
+              <MapGate initial={consent} fallback={<BranchField branches={pinned} mine={c.my_branch_id ?? null} />}>
               <ChurchMap
                 pins={pinned.map((b) => ({
                   id: b.id,
@@ -240,6 +244,7 @@ export default async function AboutChurchPage() {
               >
                 <BranchField branches={pinned} mine={c.my_branch_id ?? null} />
               </ChurchMap>
+              </MapGate>
             )}
 
             <ul className="church-branches">

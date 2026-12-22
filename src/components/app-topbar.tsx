@@ -148,7 +148,7 @@ export function AppTopbar({
                    border border-line-soft bg-paper/70 px-3 backdrop-blur-xl
                    sm:top-4 sm:mx-7 sm:mt-4 sm:gap-4 sm:px-4"
       >
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 max-w-[40%] shrink-0 items-center gap-3">
           {canSwitch ? (
             <ChurchSwitcher
               current={churchId}
@@ -182,9 +182,12 @@ export function AppTopbar({
           aria-label="Search"
           // A phone has no room for a search *box*: it is a 36px button
           // that opens the same palette, and the box returns from `sm` up.
+          // It gives way before the church's name and the buttons do: at
+          // an iPad's width a box that would not shrink pushed the bell
+          // and the theme toggle off the screen.
           className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center gap-2.5 rounded-full border border-line
                      bg-mist/80 text-left text-[13px] text-ink-3
-                     sm:h-auto sm:w-full sm:max-w-[420px] sm:justify-start sm:rounded-2xl sm:px-3.5 sm:py-2
+                     sm:h-auto sm:w-full sm:min-w-[8rem] sm:max-w-[420px] sm:shrink sm:justify-start sm:rounded-2xl sm:px-3.5 sm:py-2
                      transition-all hover:border-line-strong hover:bg-mist hover:text-ink-2
                      focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >

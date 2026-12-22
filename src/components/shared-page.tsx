@@ -51,7 +51,7 @@ export async function SharedPage({
   return (
     <>
       <SiteNav sections={false} next={inApp} />
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <article className="mx-auto max-w-2xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
           {children}
           <div className="my-12">

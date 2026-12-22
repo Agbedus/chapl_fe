@@ -488,6 +488,17 @@ body {
   font-size: 12px;
   border-radius: 10px;
 }
+/* A finger is not a cursor. On a touch screen (a phone, an iPad) every
+   button is at least the 44px Apple and Google ask for, and a small one
+   40px; the look is the same, only the height that answers a tap grows. */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 2.75rem;
+  }
+  .btn-sm {
+    min-height: 2.5rem;
+  }
+}
 
 /* A status or category chip. Colour comes from the caller, because
    the six brights are bound to domains and this must not pick one. */
@@ -3589,6 +3600,11 @@ a.notif-row:active {
   position: relative;
   border-top: 1px solid var(--line);
   background: var(--paper);
+  /* A glow or a gathering's scattered dots may reach past the edge; on a
+     tablet that made the whole page scroll sideways. `clip` rather than
+     `hidden`, which would make each band a scroll box and stop the
+     ringed dot on its top edge showing. */
+  overflow-x: clip;
 }
 .band::before {
   content: "";
@@ -4636,7 +4652,11 @@ a.notif-row:active {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (min-width: 1024px) {
+/* Pairs sit side by side from a tablet up (Needs you beside Turnout,
+   Branches beside Cells, Giving beside By type): a portrait iPad has the
+   width, and one long column of wide panels was a phone layout on a
+   bigger screen. The row of three stays two-and-one until a laptop. */
+@media (min-width: 768px) {
   .dash-row {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
@@ -4648,9 +4668,18 @@ a.notif-row:active {
   .dash-row > .c-12 { grid-column: span 12; }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
-  .dash-row-3 > :last-child:nth-child(odd) {
+  .dash-row.dash-row-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dash-row.dash-row-3 > * {
+    grid-column: auto;
+  }
+  .dash-row.dash-row-3 > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
+  /* A third of a tablet is too narrow for the by-type key. */
+  .dash-row > .c-8 { grid-column: span 7; }
+  .dash-row:not(.dash-row-3) > .c-4 { grid-column: span 5; }
 }
 .dash-row > .sheet {
   display: flex;
@@ -7313,7 +7342,7 @@ a.church-link:active {
   background: var(--paper);
   animation: live-prompt-in 420ms var(--ease-out) both;
 }
-@media (max-width: 1023px) {
+@media (max-width: 767px) {
   /* Above the phone's tab bar, full width less the gutter. */
   .live-prompt {
     right: 12px;
@@ -7385,4 +7414,261 @@ a.church-link:active {
 .live-prompt-close:hover {
   background: var(--sunk);
   color: var(--ink);
+}
+
+/* --- cookie consent ------------------------------------------------------
+   The banner is a band that floats: one hairline box on paper, the ringed
+   dot on its top edge where a band carries it, no shadow. Accept and
+   Reject are the same button side by side. It clears the phone's tab
+   bar, and is never drawn over the presentation screen. */
+.consent {
+  position: fixed;
+  z-index: 61;
+  left: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 0.875rem;
+  width: min(36rem, calc(100vw - 2rem));
+  padding: 1.125rem 1.125rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  animation: consent-in 420ms var(--ease-out) both;
+}
+.consent::before {
+  content: "";
+  position: absolute;
+  top: -8.5px;
+  left: calc(1.125rem - 1px);
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid color-mix(in oklab, var(--cobalt) 50%, transparent);
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--cobalt) 0 3.5px, var(--paper) 4.2px);
+}
+@keyframes consent-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.consent-title {
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.consent-text {
+  margin-top: 0.375rem;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.consent-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--line-strong);
+}
+.consent-link:hover {
+  text-decoration-color: currentColor;
+}
+.consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.consent-choice {
+  min-width: 7.5rem;
+}
+.consent-more {
+  margin-left: auto;
+  padding: 0.4375rem 0.25rem;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--line-strong);
+}
+.consent-more:hover {
+  color: var(--ink);
+}
+@media (max-width: 767px) {
+  body:has(.mobile-tabbar) .consent {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 479px) {
+  .consent {
+    left: 0.75rem;
+    width: calc(100vw - 1.5rem);
+  }
+  .consent-choice {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .consent-more {
+    flex-basis: 100%;
+    margin-left: 0;
+    text-align: center;
+  }
+}
+body:has(.presenter) .consent {
+  display: none;
+}
+
+.consent-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.consent-dialog[open] {
+  animation: modal-in 0.22s var(--ease-out);
+}
+.consent-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+  backdrop-filter: blur(6px);
+}
+.consent-settings {
+  padding: 1.25rem 1.25rem 1rem;
+}
+.consent-rows {
+  margin-top: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.consent-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--line);
+}
+.consent-row-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+.consent-row-who {
+  margin-left: 0.375rem;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.consent-row-what {
+  margin-top: 0.25rem;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+.consent-row .deck-switch {
+  margin-top: 0.125rem;
+}
+.deck-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.consent-note {
+  margin-top: 0.875rem;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+.consent-settings-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+@media (max-width: 479px) {
+  .consent-settings-foot > .btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* A video that has not been allowed: a field of dots and one ringed dot
+   to press, in video's violet. Nothing loads from YouTube until then. */
+.consent-gate {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  text-align: center;
+  background-image: radial-gradient(color-mix(in oklab, var(--ink) 13%, transparent) 1px, transparent 1.5px);
+  background-size: 14px 14px;
+}
+.consent-gate-play {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background: var(--violet);
+  color: #fff;
+  box-shadow: 0 0 0 7px color-mix(in oklab, var(--violet) 22%, transparent);
+  transition: scale 0.14s var(--ease-out), box-shadow 0.2s ease;
+}
+.consent-gate-play > svg {
+  translate: 2px 0;
+}
+.consent-gate-play:active {
+  scale: 0.95;
+}
+@media (hover: hover) and (pointer: fine) {
+  .consent-gate-play:hover {
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--violet) 18%, transparent);
+  }
+}
+.consent-gate-text {
+  max-width: 34ch;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.consent-map-button {
+  position: absolute;
+  z-index: 2;
+  left: 0.75rem;
+  bottom: 0.75rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .consent,
+  .consent-dialog[open] {
+    animation: none;
+  }
+}
+
+/* Skip to content: off screen until a keyboard reaches it, then a small
+   button in the corner above everything. */
+.skip-link {
+  position: fixed;
+  z-index: 300;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 600;
+  translate: 0 calc(-100% - 1.5rem);
+  transition: translate 0.18s var(--ease-out);
+}
+.skip-link:focus-visible {
+  translate: 0 0;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

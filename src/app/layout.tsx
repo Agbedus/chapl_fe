@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { ConsentBanner } from "@/components/consent";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -56,7 +57,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${bricolage.variable} ${instrument.variable} h-full`}
     >
       <body className="min-h-full flex flex-col">
-        <ThemeProvider>{children}</ThemeProvider>
+        {/* The first thing a keyboard reaches: past the navigation to the
+            page itself. Every layout's content is a <main id="main">. */}
+        <a href="#main" className="skip-link">Skip to content</a>
+        <ThemeProvider>
+          {children}
+          <ConsentBanner />
+        </ThemeProvider>
       </body>
     </html>
   );

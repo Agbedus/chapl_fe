@@ -198,7 +198,7 @@ export default async function AttendancePage({
         <CongregationField branches={service.branches} cells={service.cells} />
       </Panel>
 
-      <section className="grid gap-3 lg:grid-cols-2">
+      <section className="grid gap-3 md:grid-cols-2">
         <Panel
           title="Across the services"
           lede={`Present against absent · last ${trend.length}`}
@@ -254,7 +254,7 @@ export default async function AttendancePage({
         </Panel>
       </section>
 
-      <section className="grid items-stretch gap-3 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <section className="grid items-stretch gap-3 md:grid-cols-[300px_minmax(0,1fr)] lg:grid-cols-[320px_minmax(0,1fr)]">
         <Panel
           fill
           title="Cell health"

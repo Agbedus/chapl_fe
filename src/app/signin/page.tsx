@@ -23,6 +23,7 @@ export default async function SignInPage({
     params.verified ? "Your email is confirmed. Sign in to continue."
     : params.reset ? "Your password has been reset. Sign in with the new one."
     : params.changed ? "Password changed. Sign in again."
+    : params.deleting ? "Your account will be deleted in 30 days. Signing in before then keeps it."
     : params.expired ? "Your session ended. Sign in to continue."
     : null;
 

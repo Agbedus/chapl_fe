@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CookieSettingsButton } from "@/components/consent";
 import { B, Bullets, Contact, Item, LEGAL, LegalPage, Section } from "@/components/legal";
 
 export const metadata: Metadata = {
@@ -140,9 +141,10 @@ export default function PrivacyPage() {
         </p>
         <p>
           <B>On this website</B>, signing in sets a cookie that holds your session and another that
-          remembers which church you are looking at. Both are strictly necessary for the site to work.
-          Your choice of light or dark theme and similar display settings are kept in your browser. We
-          use no advertising or analytics cookies, so there is nothing to opt out of.
+          remembers which church you are looking at, and your display settings are kept in your
+          browser. Those are strictly necessary. Sermon videos and branch maps come from other services
+          and load only if you allow them; see <Link href="#cookies">Cookies and local storage</Link>.
+          We use no advertising or analytics cookies.
         </p>
         <p>
           <B>Where it comes from.</B> Most of it from you, and the rest from your church: the person who
@@ -193,21 +195,49 @@ export default function PrivacyPage() {
       </Section>
 
       <Section id="cookies" title="Cookies and local storage">
+        <p>
+          The first time you visit, this website asks before it loads anything from another service.
+          Accept all and Reject all are the same size, side by side, and Choose lets you decide each one.
+          We keep your answer for twelve months, in a cookie and in your browser&rsquo;s local storage,
+          and ask again after that or if what we ask about changes. You can change it at any time:{" "}
+          <CookieSettingsButton className="font-medium text-ink underline underline-offset-2" />.
+        </p>
+        <p>
+          <B>Strictly necessary</B>, always on, because the site does not work without them:
+        </p>
         <dl className="border-b border-line">
-          <Item what="Session cookie">
-            Keeps you signed in on this website. Set when you sign in, removed when you sign out or after two
-            days. Strictly necessary; httpOnly, so scripts on the page cannot read it.
+          <Item what="Session cookie (chapl_token)">
+            Keeps you signed in. Set when you sign in, removed when you sign out or after two days.
+            httpOnly, so scripts on the page cannot read it.
           </Item>
-          <Item what="Church choice">Remembers which church you are looking at. Strictly necessary.</Item>
-          <Item what="Display settings">
-            Your light or dark theme and the way you like the Sunday room drawn, kept in your browser&rsquo;s
-            local storage. Never sent to us.
+          <Item what="Church choice (chapl_church)">Remembers which church you are looking at, for as long as you are signed in.</Item>
+          <Item what="Address to confirm (chapl_pending_email)">
+            Carries the address you signed up with to the page where you type its code, so it is never
+            in the page&rsquo;s address. Thirty minutes, httpOnly.
+          </Item>
+          <Item what="Your cookie choice (chapl_consent)">This answer, so we do not ask again. Twelve months; also kept in local storage.</Item>
+          <Item what="Display settings (local storage)">
+            Light or dark theme, how the Sunday room is drawn, a presentation&rsquo;s slides and screen
+            name, and which notices you have dismissed. Kept in your browser and never sent to us.
           </Item>
         </dl>
         <p>
-          We set no advertising, analytics or tracking cookies. Because the only cookies are strictly
-          necessary, there is no banner to accept. If your browser sends a &ldquo;Do Not Track&rdquo; or
-          similar signal, nothing changes, because we do not track you.
+          <B>Only with your consent</B>, because they reach another service:
+        </p>
+        <dl className="border-b border-line">
+          <Item what="Sermon videos (YouTube)">
+            Sermons play in YouTube&rsquo;s privacy-enhanced player. Until you allow videos, or press play
+            on one, nothing is loaded from YouTube. Once one plays, Google may store data on your device
+            under its own privacy policy.
+          </Item>
+          <Item what="Maps (OpenFreeMap)">
+            Draws the map of where each branch meets. OpenFreeMap sees your IP address when it sends the
+            map; it sets no cookies. Until you allow maps, a drawing of the branches stands in.
+          </Item>
+        </dl>
+        <p>
+          We set no advertising, analytics or tracking cookies. If your browser sends Global Privacy
+          Control, we treat it as Reject all without asking, and you can still switch either on.
         </p>
       </Section>
 
@@ -243,11 +273,13 @@ export default function PrivacyPage() {
             on our instructions and to provide that service.
           </li>
           <li>
-            <B>YouTube</B>, when you play a sermon your church published there. The video is loaded from
-            YouTube (in its privacy-enhanced mode on this website) under Google&rsquo;s privacy policy.
+            <B>YouTube</B>, when you play a sermon your church published there. On this website the
+            video loads from YouTube&rsquo;s privacy-enhanced player only once you press play or allow
+            videos in cookie settings, and then under Google&rsquo;s privacy policy.
           </li>
           <li>
-            <B>OpenFreeMap</B>, when you open the map of where your church meets. The map is drawn from
+            <B>OpenFreeMap</B>, when you open the map of where your church meets and have allowed maps
+            in cookie settings. The map is drawn from
             tiles your browser loads from OpenFreeMap&rsquo;s servers, which see your IP address and the
             area being viewed, as any website you load does. Nothing about you or your church is sent.
           </li>
@@ -303,8 +335,9 @@ export default function PrivacyPage() {
 
       <Section id="delete" title="Deleting your account">
         <p>
-          In the app, go to <B>Profile → Delete my account</B>, read what will happen, and confirm with
-          your password.
+          In the app, go to <B>Profile → Delete my account</B>; on this website, go to{" "}
+          <B>Your account → Your data → Delete account</B>. Read what will happen, and confirm with your
+          password.
         </p>
         <Bullets>
           <li>You are signed out on every device straight away, and we email you to confirm.</li>
@@ -338,7 +371,11 @@ export default function PrivacyPage() {
       <Section id="rights" title="Your rights">
         <p>Under {LEGAL.dataLaw}, and similar laws where you live, you can:</p>
         <Bullets>
-          <li>see what we hold about you, and have a copy of it;</li>
+          <li>
+            see what we hold about you, and have a copy of it: on this website,{" "}
+            <B>Your account → Download my data</B> gives you everything we hold as a file straight away
+            (notes your church&rsquo;s leaders keep about you are theirs to give; ask your church);
+          </li>
           <li>have it corrected (most of it you can correct yourself in <B>Profile</B>);</li>
           <li>have it deleted, as above;</li>
           <li>object to how it is used, or have its use restricted;</li>

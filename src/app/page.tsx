@@ -27,7 +27,7 @@ export default function Home() {
       <SmoothScroll />
       <QuietDots />
       <SiteNav />
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Story />
         <Week />
         <TrySunday />

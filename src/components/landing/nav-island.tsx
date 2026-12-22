@@ -143,7 +143,7 @@ export function NavIsland({
             <Logo />
           </Link>
 
-          <nav ref={track} className="nav-track island-track hidden md:flex" aria-label="Sections">
+          <nav ref={track} className="nav-track island-track hidden lg:flex" aria-label="Sections">
             <span className="nav-thumb" aria-hidden />
             {LINKS.map((link) => (
               <a

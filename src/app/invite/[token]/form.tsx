@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 
 import type { FormState } from "@/app/actions/auth";
@@ -11,11 +12,14 @@ export function AcceptForm({
   token,
   needsAccount,
   defaultName,
+  minimumAge,
 }: {
   action: (prev: FormState, data: FormData) => Promise<FormState>;
   token: string;
   needsAccount: boolean;
   defaultName: string;
+  /** From `LEGAL`, a server module, so it is passed in. */
+  minimumAge: number;
 }) {
   const [state, formAction] = useActionState(action, {});
 
@@ -56,6 +60,15 @@ export function AcceptForm({
         </>
       )}
 
+      {needsAccount && (
+        <p className="text-[12px] leading-relaxed text-ink-3">
+          By creating an account you agree to the{" "}
+          <Link href="/terms" className="text-ink-2 underline underline-offset-2 hover:text-ink">Terms of service</Link>{" "}
+          and confirm you are {minimumAge} or older. The{" "}
+          <Link href="/privacy" className="text-ink-2 underline underline-offset-2 hover:text-ink">Privacy policy</Link>{" "}
+          says what happens to your details.
+        </p>
+      )}
       <Submit>{needsAccount ? "Create account and join" : "Accept invitation"}</Submit>
     </form>
   );

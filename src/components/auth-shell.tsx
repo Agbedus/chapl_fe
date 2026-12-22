@@ -1,4 +1,6 @@
 import Link from "next/link";
+
+import { CookieSettingsButton } from "@/components/consent";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/logo";
@@ -26,7 +28,7 @@ export function AuthShell({
 }) {
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
-      <div className="flex items-center justify-center px-6 py-14">
+      <main id="main" tabIndex={-1} className="flex items-center justify-center px-6 py-14 outline-none">
         <div className="w-full max-w-[380px]">
           <Link href="/" className="inline-flex" aria-label="Christli home">
             <Logo />
@@ -50,9 +52,11 @@ export function AuthShell({
             <Link href="/terms" className="hover:text-ink hover:underline">
               Terms
             </Link>
+            <span className="mx-2">·</span>
+            <CookieSettingsButton className="hover:text-ink hover:underline" />
           </p>
         </div>
-      </div>
+      </main>
 
       <aside className="hidden lg:flex items-center justify-center border-l border-line bg-mist p-16">
         <div className="max-w-[400px]">

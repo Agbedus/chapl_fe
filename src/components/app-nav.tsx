@@ -166,6 +166,8 @@ export function permittedSections(allowed: Resource[], isPlatform: boolean, scop
 const COLLAPSE_KEY = "chapl-nav-collapsed";
 const RAIL_OPEN = 248;
 const RAIL_COLLAPSED = 76;
+/** Where the rail is icons-only unless the reader opened it. */
+const TABLET = "(max-width: 1023px)";
 
 /**
  * The collapsed preference lives in localStorage, which the server cannot
@@ -175,19 +177,31 @@ const RAIL_COLLAPSED = 76;
  */
 const collapseStore = {
   subscribe(onChange: () => void) {
+    const tablet = window.matchMedia(TABLET);
     window.addEventListener("storage", onChange);
     window.addEventListener("chapl:nav", onChange);
+    tablet.addEventListener("change", onChange);
     return () => {
       window.removeEventListener("storage", onChange);
       window.removeEventListener("chapl:nav", onChange);
+      tablet.removeEventListener("change", onChange);
     };
   },
+  /*
+   * A choice the reader made wins. Without one, a tablet (the rail shows
+   * from 768px, where the phone's tab bar ends) gets the icons only, so a
+   * portrait iPad keeps its width for the page, and a wider screen gets
+   * the labels.
+   */
   get() {
     try {
-      return localStorage.getItem(COLLAPSE_KEY) === "1";
+      const saved = localStorage.getItem(COLLAPSE_KEY);
+      if (saved === "1") return true;
+      if (saved === "0") return false;
     } catch {
-      return false;
+      /* private mode: fall through to the width */
     }
+    return window.matchMedia(TABLET).matches;
   },
   set(value: boolean) {
     try {
@@ -346,7 +360,7 @@ export function AppNav({
       data-collapsed={collapsed || undefined}
       className="group/nav sticky top-4 z-30 hidden h-[calc(100vh-2rem)] shrink-0
                  flex-col
-                 transition-[width] duration-300 ease-out lg:flex
+                 transition-[width] duration-300 ease-out md:flex
                  motion-reduce:transition-none"
       style={{ width: collapsed ? RAIL_COLLAPSED : RAIL_OPEN }}
       aria-label="Sections"

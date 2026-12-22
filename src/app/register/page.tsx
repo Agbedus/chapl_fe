@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { register } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth-shell";
+import { LEGAL } from "@/components/legal";
 import { RegisterForm } from "@/app/register/form";
 import { getMe } from "@/lib/session";
 
@@ -25,7 +26,7 @@ export default async function RegisterPage() {
         </>
       }
     >
-      <RegisterForm action={register} />
+      <RegisterForm action={register} minimumAge={LEGAL.minimumAge} />
     </AuthShell>
   );
 }

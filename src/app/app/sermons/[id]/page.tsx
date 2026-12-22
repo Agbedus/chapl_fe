@@ -2,11 +2,13 @@ import Link from "next/link";
 import { BookOpen, ExternalLink } from "lucide-react";
 
 import { toggleSavedSermon } from "@/app/actions/manage";
+import { VideoEmbed } from "@/components/consent";
 import { SaveSermonButton } from "@/components/editors";
 import { Page, PageHead, Panel } from "@/components/panels";
 import { ShareButton } from "@/components/share-button";
 import { api } from "@/lib/api";
 import type { Schemas } from "@/lib/generated/api";
+import { consentCookie } from "@/lib/consent-server";
 import { requireMe } from "@/lib/session";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -33,6 +35,7 @@ export default async function SermonPage({ params }: { params: Promise<{ id: str
     );
   }
   const s = result.data;
+  const consent = await consentCookie();
   const saved = savedIds.ok && savedIds.data.items.includes(s.id);
   const d = new Date(`${s.sermon_date.slice(0, 10)}T12:00:00`);
   const when = `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
@@ -60,13 +63,7 @@ export default async function SermonPage({ params }: { params: Promise<{ id: str
           <div className="grid gap-3">
             {s.youtube_video_id && (
               <div className="aspect-video overflow-hidden rounded-[10px] bg-[var(--sunk)]">
-                <iframe
-                  className="h-full w-full"
-                  src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(s.youtube_video_id)}`}
-                  title={s.title}
-                  allow="encrypted-media; picture-in-picture; fullscreen"
-                  loading="lazy"
-                />
+                <VideoEmbed videoId={s.youtube_video_id} title={s.title} initial={consent} />
               </div>
             )}
             {s.audio_url && (

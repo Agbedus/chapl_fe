@@ -159,6 +159,7 @@ function Editor({
   children,
   steps,
   closeOnSuccess = true,
+  danger = false,
 }: {
   label: string;
   submit: string;
@@ -173,6 +174,8 @@ function Editor({
   /** Long forms take these instead of `children`. */
   steps?: Step[];
   closeOnSuccess?: boolean;
+  /** The submit ends something (an account): drawn as the danger button. */
+  danger?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -409,7 +412,7 @@ function Editor({
                   <ChevronRight className="h-3.5 w-3.5" aria-hidden />
                 </button>
               ) : (
-                <Submit full={false} state={state} doneLabel={doneWord(submit)}>{submit}</Submit>
+                <Submit full={false} state={state} doneLabel={doneWord(submit)} tone={danger ? "danger" : "primary"}>{submit}</Submit>
               )}
 
               <button
@@ -1219,6 +1222,37 @@ export function PasswordEditor({
                  matches="password" autoComplete="new-password"
                  error={state.fieldErrors?.confirm}
                  icon={<ShieldCheck className="h-full w-full" />} />
+        </div>
+      )}
+    </Editor>
+  );
+}
+
+/**
+ * Deleting your own account. Thirty days' grace, every session signed
+ * out at once; the password again and the word "delete", because a
+ * modal that ends an account should not close on one stray press.
+ */
+export function DeleteAccountEditor({ action }: { action: Action }) {
+  return (
+    <Editor
+      label="Delete account"
+      submit="Delete my account"
+      action={action}
+      tone="var(--ruby)"
+      danger
+      icon={<AlertTriangle className="h-3.5 w-3.5" aria-hidden />}
+      closeOnSuccess={false}
+      context="Your account is deleted in 30 days and you are signed out everywhere now. Signing in before then keeps it. Your church keeps its records of attendance and giving, without your name."
+    >
+      {(state) => (
+        <div className="space-y-4">
+          <PasswordField label="Your password" name="password" variant="current"
+                 autoComplete="current-password" error={state.fieldErrors?.password}
+                 icon={<KeyRound className="h-full w-full" />} />
+          <Field label="Type delete to confirm" name="confirm" required
+                 autoComplete="off" error={state.fieldErrors?.confirm} example="delete"
+                 icon={<AlertTriangle className="h-full w-full" />} />
         </div>
       )}
     </Editor>

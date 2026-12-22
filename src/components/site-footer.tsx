@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { CookieSettingsButton } from "@/components/consent";
 import { Logo } from "@/components/logo";
 
 /**
@@ -42,7 +43,7 @@ export function SiteFooter() {
   return (
     <footer className="band">
       <div className="frame px-6 pb-10 pt-16 sm:px-10">
-      <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(3,1fr)]">
+      <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-[1.4fr_repeat(3,1fr)] lg:grid-cols-[1.5fr_repeat(3,1fr)]">
         <div>
           <Logo />
           <p className="mt-4 max-w-[28ch] text-[14px] leading-[1.6] text-ink-3">
@@ -68,6 +69,11 @@ export function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              {column.title === "Legal" && (
+                <li>
+                  <CookieSettingsButton className="text-[14px] text-ink-3 transition-colors hover:text-ink" />
+                </li>
+              )}
             </ul>
           </nav>
         ))}

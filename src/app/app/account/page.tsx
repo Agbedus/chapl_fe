@@ -1,19 +1,21 @@
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowLeftRight, Briefcase, Cake, Building2, Compass, Droplets, Heart, Mail,
-  MapPin, Shield, Sparkles, Users,
+  ArrowLeft, ArrowLeftRight, Briefcase, Cake, Building2, Compass, Cookie, Download, Droplets,
+  Heart, Mail, MapPin, Shield, Sparkles, Users,
 } from "lucide-react";
 
-import { changePassword } from "@/app/actions/auth";
+import { changePassword, deleteMyAccount } from "@/app/actions/auth";
+import { CookieSettingsButton } from "@/components/consent";
 import { forgetDevice, saveMyDetails } from "@/app/actions/manage";
 import { DonutChart } from "@/components/charts";
 import { ChurchSwitcher } from "@/components/church-switcher";
 import { PhoneLink } from "@/components/contact";
-import { ActionButton, PasswordEditor, SelfEditor } from "@/components/editors";
+import { ActionButton, DeleteAccountEditor, PasswordEditor, SelfEditor } from "@/components/editors";
 import type { Schemas } from "@/lib/generated/api";
 import {
   Empty, Meter, Page, Panel, RingPanel, StatCard,
 } from "@/components/panels";
+import { Notice } from "@/components/ui/form";
 import { api } from "@/lib/api";
 import { currentChurchId, requireMe } from "@/lib/session";
 import type { Church, PersonProfile } from "@/lib/types";
@@ -122,8 +124,13 @@ function Rate({
   );
 }
 
-export default async function AccountPage() {
+export default async function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ export?: string }>;
+}) {
   const me = await requireMe("/app/account");
+  const exportState = (await searchParams).export;
   const churchId = await currentChurchId();
 
   const [profileResult, churchResult] = await Promise.all([
@@ -671,7 +678,7 @@ export default async function AccountPage() {
             identifies, and it is the thing you only look at when something
             is wrong.
           */}
-          <Panel fill title="This account" accent="var(--gold)">
+          <Panel title="This account" accent="var(--gold)">
             <ul>
               <Fact
                 icon={<Mail className="h-3.5 w-3.5" />}
@@ -697,6 +704,34 @@ export default async function AccountPage() {
             <p className="mt-3 border-t border-line pt-2.5 text-[11px] leading-[1.55] text-ink-3">
               Changing your password signs you out of every device. Your email and
               your roles are changed by a church administrator, not here.
+            </p>
+          </Panel>
+          {/* Your data, yours to take or end: the rights the privacy
+              policy promises, each one press away. */}
+          <Panel fill title="Your data" accent="var(--cobalt)">
+            <span id="your-data" className="sr-only" />
+            {exportState && (
+              <div className="mb-3">
+                <Notice kind="error">
+                  {exportState === "busy"
+                    ? "A download was just made. Try again in a minute."
+                    : "The download could not be prepared. Try again shortly."}
+                </Notice>
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <a href="/app/account/export" className="btn btn-quiet btn-sm">
+                <Download className="h-3.5 w-3.5" aria-hidden /> Download my data
+              </a>
+              <CookieSettingsButton className="btn btn-quiet btn-sm">
+                <Cookie className="h-3.5 w-3.5" aria-hidden /> Cookie settings
+              </CookieSettingsButton>
+              <DeleteAccountEditor action={deleteMyAccount} />
+            </div>
+            <p className="mt-3 border-t border-line pt-2.5 text-[11px] leading-[1.55] text-ink-3">
+              The download is everything Christli holds about you, as a file. Notes your
+              church&rsquo;s leaders keep about you are theirs to give; ask them.{" "}
+              <Link href="/privacy#rights" className="underline hover:text-ink">Your rights</Link>
             </p>
           </Panel>
         </div>

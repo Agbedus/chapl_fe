@@ -809,7 +809,7 @@ function PlatformSection({
   const newInWindow = weeks.reduce((sum, w) => sum + w.value, 0);
 
   return (
-    <section className="grid gap-2 lg:grid-cols-3">
+    <section className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
       <Panel title="Churches" accent="var(--violet)">
         {total > 0 ? (
           <RingPanel

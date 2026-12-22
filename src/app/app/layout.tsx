@@ -96,8 +96,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    // Below `lg` the tab bar is fixed to the bottom, so the page keeps clear of it.
-    <div className="app-ambient flex min-h-screen w-full gap-2 overflow-x-clip px-2 pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
+    // Below `md` the tab bar is fixed to the bottom, so the page keeps clear of it.
+    <div className="app-ambient flex min-h-screen w-full gap-2 overflow-x-clip px-2 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
       <AppNav
         churchName={churchName}
         userName={me.full_name}
@@ -143,7 +143,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             read, and a measure on a wide monitor just moves the work into a
             scroll. The inset is equal on every side so a page reads as a
             sheet of paper rather than a panel bolted to a rail. */}
-        <div className="page-pad min-w-0 flex-1"><ProfileCompletionPrompt profile={me.profile_completion} />{children}</div>
+        <main id="main" tabIndex={-1} className="page-pad min-w-0 flex-1 outline-none"><ProfileCompletionPrompt profile={me.profile_completion} />{children}</main>
       </div>
       {promptServices.length > 0 && <LiveServicePrompt services={promptServices} />}
       <Toaster />

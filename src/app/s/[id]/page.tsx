@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { BookOpen, ExternalLink } from "lucide-react";
 
+import { VideoEmbed } from "@/components/consent";
 import { SharedPage, clip, day } from "@/components/shared-page";
 import { api } from "@/lib/api";
+import { consentCookie } from "@/lib/consent-server";
 import type { Schemas } from "@/lib/generated/api";
 
 type Sermon = Schemas["PublicSermon"];
@@ -58,6 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
  */
 export default async function SharedSermon({ params }: { params: Promise<{ id: string }> }) {
   const s = await load((await params).id);
+  const consent = await consentCookie();
   if (!s) notFound();
   return (
     <SharedPage church={s.church.name} inApp={`/app/sermons/${s.id}`}>
@@ -69,13 +72,7 @@ export default async function SharedSermon({ params }: { params: Promise<{ id: s
         <div className="mt-7 grid gap-3">
           {s.youtube_video_id && (
             <div className="aspect-video overflow-hidden rounded-[12px] bg-[var(--sunk)]">
-              <iframe
-                className="h-full w-full"
-                src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(s.youtube_video_id)}`}
-                title={s.title}
-                allow="encrypted-media; picture-in-picture; fullscreen"
-                loading="lazy"
-              />
+              <VideoEmbed videoId={s.youtube_video_id} title={s.title} initial={consent} />
             </div>
           )}
           {s.audio_url && <audio controls preload="none" src={s.audio_url} className="w-full" />}

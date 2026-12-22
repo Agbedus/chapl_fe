@@ -118,7 +118,7 @@ export function MobileNav({
     <>
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-mist/92 backdrop-blur lg:hidden"
+        className="mobile-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-mist/92 backdrop-blur md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <ul className="mx-auto flex max-w-xl items-stretch justify-around px-1">
@@ -176,7 +176,7 @@ export function MobileNav({
       </nav>
 
       {open && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="All sections">
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="All sections">
           <button
             type="button"
             aria-label="Close menu"

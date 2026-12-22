@@ -256,6 +256,35 @@ export async function changePassword(
   redirect("/signin?changed=1");
 }
 
+/**
+ * Delete your own account, thirty days from now. The API asks for the
+ * password again, signs out every session and emails a confirmation;
+ * signing in before the day keeps the account. The confirm word is
+ * checked here so a slip of the thumb cannot start it.
+ */
+export async function deleteMyAccount(
+  _prev: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const password = String(data.get("password") ?? "");
+  const confirm = String(data.get("confirm") ?? "").trim().toLowerCase();
+  if (confirm !== "delete") {
+    return { fieldErrors: { confirm: "Type delete" }, error: "Type delete to confirm." };
+  }
+  const result = await api<{ deletion_scheduled_for: string }>("/auth/me/deletion", {
+    method: "POST",
+    body: { password },
+  });
+  if (!result.ok) {
+    return {
+      error: result.error.status === 400 ? "That password is not right." : result.error.detail,
+      fieldErrors: result.error.status === 400 ? { password: "Incorrect" } : undefined,
+    };
+  }
+  await endSession();
+  redirect("/signin?deleting=1");
+}
+
 export async function signOut() {
   await api<{ msg: string }>("/auth/logout", { method: "POST" });
   await endSession();

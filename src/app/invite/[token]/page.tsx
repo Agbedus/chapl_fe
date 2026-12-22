@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { acceptInvitation } from "@/app/actions/church";
 import { AuthShell } from "@/components/auth-shell";
+import { LEGAL } from "@/components/legal";
 import { AcceptForm } from "@/app/invite/[token]/form";
 import { Notice } from "@/components/ui/form";
 import { api } from "@/lib/api";
@@ -103,6 +104,7 @@ export default async function InvitePage({
           token={token}
           needsAccount={needsAccount}
           defaultName={me?.full_name ?? ""}
+          minimumAge={LEGAL.minimumAge}
         />}
       </div>
     </AuthShell>
