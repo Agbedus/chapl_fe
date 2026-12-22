@@ -5,6 +5,7 @@ import { signIn } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth-shell";
 import { SignInForm } from "@/app/signin/form";
 import { Notice } from "@/components/ui/form";
+import { safePath } from "@/lib/safe-path";
 import { getMe } from "@/lib/session";
 
 export const metadata = { title: "Sign in — Christli" };
@@ -15,10 +16,8 @@ export default async function SignInPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const params = await searchParams;
-  const next = params.next ?? "";
-  const safe = next.startsWith("/") && !next.startsWith("//") && !next.includes("\\");
   // Already signed in: go where the link was taking them.
-  if (await getMe()) redirect(safe ? next : "/app");
+  if (await getMe()) redirect(safePath(params.next) ?? "/app");
 
   const note =
     params.verified ? "Your email is confirmed. Sign in to continue."

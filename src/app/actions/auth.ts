@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
+import { safePath } from "@/lib/safe-path";
 import { endSession, setChurch, startSession } from "@/lib/session";
 import type { Me, Token } from "@/lib/types";
 
@@ -59,7 +60,7 @@ export async function signIn(
 
   if (!result.ok) {
     if (result.error.status === 403) {
-      redirect(`/verify?email=${encodeURIComponent(email)}${next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? `&next=${encodeURIComponent(next)}` : ""}`);
+      redirect(`/verify?email=${encodeURIComponent(email)}${safePath(next) ? `&next=${encodeURIComponent(next)}` : ""}`);
     }
     if (result.error.status === 429 || result.error.status === 0 || result.error.status >= 500) {
       return { error: result.error.detail };
@@ -83,7 +84,7 @@ export async function signIn(
     await setChurch(start.id);
   }
 
-  redirect(next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : landingFor(me));
+  redirect(safePath(next) ?? landingFor(me));
 }
 
 export async function register(
@@ -140,7 +141,7 @@ export async function verifyOtp(
   }
 
   const next = str(data, "next");
-  redirect(`/signin?verified=1${next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? `&next=${encodeURIComponent(next)}` : ""}`);
+  redirect(`/signin?verified=1${safePath(next) ? `&next=${encodeURIComponent(next)}` : ""}`);
 }
 
 export async function resendOtp(

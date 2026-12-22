@@ -16,6 +16,11 @@ import type { Schemas } from "@/lib/generated/api";
 import type { Church, Dashboard, Role } from "@/lib/types";
 import { ROLE_LABEL } from "@/lib/types";
 
+// Everything under /app is somebody's church. robots.txt asks crawlers to
+// stay out; this says the same to one that arrives anyway, and every page
+// below inherits it beside its own title.
+export const metadata = { robots: { index: false, follow: false } };
+
 /** A session's closing time (UTC from the API) is still ahead. Server-only, so the clock is safe. */
 function stillOpen(closesAt: string): boolean {
   return new Date(closesAt.endsWith("Z") ? closesAt : `${closesAt}Z`).getTime() > Date.now();

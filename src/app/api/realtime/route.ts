@@ -6,8 +6,16 @@ import { API_URL, TOKEN_COOKIE } from "@/lib/api";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Relay the private development API's live channel through the frontend. */
+/**
+ * Relay the private development API's live channel through the frontend.
+ * Development only: in production the browser opens the API's own wss://
+ * address (`realtimeTicket`), and a held-open stream here would only be a
+ * long-running function nobody asked for.
+ */
 export async function GET(request: Request) {
+  if (process.env.NODE_ENV === "production") {
+    return new Response(null, { status: 404 });
+  }
   if (!(await cookies()).get(TOKEN_COOKIE)?.value) {
     return new Response(null, { status: 401 });
   }

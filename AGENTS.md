@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -997,6 +997,34 @@ made elsewhere — the phone, another tool — show here within the cache
 window. In the browser, `staleTimes.dynamic` keeps a visited page for
 thirty seconds, so back and forward between two screens is instant.
 
+## Production
+
+The deployment is described in `README.md` and `.env.example` (which
+is committed; every other `.env*` is ignored). `CHAPL_API_URL` is
+required; `SITE_URL` is the public address once the domain is live, read
+through `lib/site.ts` by the layout's metadata, `robots.ts` and
+`sitemap.ts`.
+
+- **Headers** are in `next.config.ts`: no framing, no sniffing, a strict
+  referrer, HSTS, unused device features off, no `X-Powered-By`. There
+  is no script CSP yet on purpose; write one Report-Only first.
+- **Redirects after sign-in** go through `safePath()` (`lib/safe-path.ts`)
+  and nowhere else. It refuses control characters as well as `//` and
+  backslashes, because a browser strips a tab out of `/<tab>/evil.example`
+  and reads another site.
+- **Route handlers check their own Origin.** Server Actions do it for
+  themselves; `/api/deck` does it by hand. `/api/realtime` is a
+  development relay and answers 404 in production.
+- **Failure has pages**: `not-found.tsx` and `error.tsx` at the root (in
+  `AuthShell`) and under `/app` (inside the shell), and `global-error.tsx`
+  for a broken root layout. An error shows its digest, never its message.
+- **Search engines** see the public pages only: `robots.ts` keeps them out
+  of `/app`, `/api` and one-time links, and the `/app` layout says
+  `noindex` to any that arrive anyway.
+- **Previews and home screens**: `opengraph-image.tsx` and
+  `apple-icon.tsx` draw the mark with `next/og`; `manifest.ts` opens a
+  pinned site on `/app`.
+
 ## Checks
 
 `npm run lint` and `npx tsc --noEmit` both need to be clean; `npm run build`
@@ -1016,3 +1044,11 @@ on what a server has in `LANG`. Same rule for `new Date()` and
 
 The backend must be running for any `/app` page to render — they fetch on
 the server, so a dead API is a failed page, not an empty one.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

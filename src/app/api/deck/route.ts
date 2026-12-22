@@ -15,6 +15,27 @@ const ACTIONS = new Set(["next", "prev", "first", "last", "goto", "blank", "end"
  * every render, and the two fed each other four times a second.
  */
 export async function POST(request: Request) {
+  // Server Actions refuse another site's Origin on their own; a route
+  // handler has to ask. The session cookie is SameSite=Lax, so this is the
+  // second lock on the door, not the only one.
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (origin && host) {
+    let from: string | null = null;
+    try {
+      from = new URL(origin).host;
+    } catch {
+      from = null;
+    }
+    // A development tunnel forwards its own Origin (DEV_ORIGINS, as in
+    // next.config.ts), which is how a phone reaches the remote locally.
+    const tunnels = process.env.NODE_ENV === "development"
+      ? (process.env.DEV_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean)
+      : [];
+    if (from !== host && !(from && tunnels.includes(from))) {
+      return NextResponse.json({ sent: false }, { status: 403 });
+    }
+  }
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;

@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Christli — web
 
-## Getting Started
+The website and web app for Christli, church management for a church
+with many branches: the marketing site at `/`, the signed-in product at
+`/app`, shared sermons and events at `/s/{id}` and `/e/{id}`, and the
+privacy policy, terms and licence agreement.
 
-First, run the development server:
+It is a Next.js 16 app with no database of its own. Every read and write
+goes to the Christli API (the `chapl` repository) from the server, with
+the session in an httpOnly cookie. `AGENTS.md` explains how the code is
+put together and why.
+
+## Run it locally
+
+Node 20.9 or later, and the API running on port 8000.
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-## Learn More
+All three must be clean before a push. The build is the real gate.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploying
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Vercel, or anything that runs `npm run build` and `npm start` on Node 20.9+.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Set the environment (see `.env.example`):
+   - `CHAPL_API_URL`: the API's https address, ending `/api/v1`. Required.
+   - `SITE_URL`: the site's own https address, once the domain is live.
+     Link previews, the sitemap and robots.txt use it.
+2. On the API, add this site's origin to `BACKEND_CORS_ORIGINS`, or the
+   live channel's handshake is refused.
+3. Deploy, then check `/`, `/signin`, `/robots.txt`, `/sitemap.xml` and
+   one signed-in page.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+What the deployment sends with every page is set in `next.config.ts`:
+no framing by other sites, no MIME sniffing, a strict referrer, HSTS,
+and the browser features the product does not use switched off.

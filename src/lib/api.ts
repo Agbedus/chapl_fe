@@ -13,6 +13,12 @@ import { cookies } from "next/headers";
 export const API_URL =
   (process.env.CHAPL_API_URL ?? "http://localhost:8000/api/v1").replace(/\/+$/, "");
 
+// A deployment without the variable would quietly call localhost and
+// fail every signed-in page. Say so once, where the host's logs show it.
+if (!process.env.CHAPL_API_URL && process.env.NODE_ENV === "production") {
+  console.error("CHAPL_API_URL is not set: every API call is going to http://localhost:8000. Set it in the host's environment.");
+}
+
 export const TOKEN_COOKIE = "chapl_token";
 export const CHURCH_COOKIE = "chapl_church";
 

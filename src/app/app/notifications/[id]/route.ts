@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { api } from "@/lib/api";
+import { safePath } from "@/lib/safe-path";
 
 /**
  * Open one notification: mark it read, then go where it leads.
@@ -14,6 +15,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   await api(`/communication/notifications/${encodeURIComponent(id)}/read`, { method: "POST" });
   const to = request.nextUrl.searchParams.get("to");
   // Only ever somewhere inside the app.
-  const safe = to && to.startsWith("/app") && !to.startsWith("//") ? to : "/app/notifications";
-  return NextResponse.redirect(new URL(safe, request.url));
+  const path = safePath(to);
+  return NextResponse.redirect(new URL(path?.startsWith("/app") ? path : "/app/notifications", request.url));
 }
