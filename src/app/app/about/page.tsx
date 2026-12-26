@@ -6,6 +6,7 @@ import { consentCookie } from "@/lib/consent-server";
 import { PhoneLink } from "@/components/contact";
 import { DotFigure } from "@/components/dot-figure";
 import { Empty, Page, PageHead } from "@/components/panels";
+import { canWrite } from "@/lib/access";
 import { api } from "@/lib/api";
 import type { Schemas } from "@/lib/generated/api";
 import { currentChurchId, requireMe } from "@/lib/session";
@@ -102,7 +103,7 @@ function clock(time: string): string {
  * lines of times.
  */
 export default async function AboutChurchPage() {
-  await requireMe("/app/about");
+  const me = await requireMe("/app/about");
   const churchId = await currentChurchId();
   if (!churchId) {
     return (
@@ -130,7 +131,12 @@ export default async function AboutChurchPage() {
   const founded = c.founded_date ? new Date(`${c.founded_date}T12:00:00`).getFullYear() : null;
   const services = branches.reduce((sum, b) => sum + (week(b.service_times)?.services ?? 0), 0);
   const office = directions(c);
+  // One branch with a position is enough for a map: a church that meets
+  // in one place still wants to be found. With none, whoever can edit
+  // branches is told what is missing, rather than the map just not being
+  // there.
   const pinned = branches.filter((b) => b.latitude != null && b.longitude != null);
+  const canPin = canWrite(me, "branch");
 
   return (
     <Page>
@@ -228,8 +234,17 @@ export default async function AboutChurchPage() {
         {branches.length === 0 ? (
           <Empty>No branches listed yet.</Empty>
         ) : (
-          <div className={pinned.length >= 2 ? "church-split" : undefined}>
-            {pinned.length >= 2 && (
+          <div className={pinned.length >= 1 ? "church-split" : undefined}>
+            {pinned.length === 0 && canPin && (
+              <p className="mb-3 text-[12.5px] leading-[1.55] text-ink-3">
+                No branch has a map position yet. Add its latitude and longitude under{" "}
+                <a href="/app/branches" className="font-medium text-ink underline underline-offset-2">
+                  Branches, Edit
+                </a>{" "}
+                to put it on the map.
+              </p>
+            )}
+            {pinned.length >= 1 && (
               <MapGate initial={consent} fallback={<BranchField branches={pinned} mine={c.my_branch_id ?? null} />}>
               <ChurchMap
                 pins={pinned.map((b) => ({
@@ -347,7 +362,7 @@ function BranchField({ branches, mine }: { branches: Branch[]; mine: string | nu
   const spanLat = maxLat - minLat || 0.01;
   const spanLng = maxLng - minLng || 0.01;
   // Rounded so the server and the browser write the same style.
-  const at = (b: Branch) => ({
+  const at = (b: Branch) => branches.length === 1 ? { left: "50%", top: "50%" } : ({
     left: `${Math.round((8 + ((b.longitude! - minLng) / spanLng) * 84) * 10) / 10}%`,
     top: `${Math.round((10 + (1 - (b.latitude! - minLat) / spanLat) * 78) * 10) / 10}%`,
   });
