@@ -3513,13 +3513,16 @@ a.notif-row:active {
   max-width: none;
   overflow: visible;
 }
+/* A row's actions sit faint until the row is pointed at: there to be
+   found, quiet in a long table. Hidden outright, nobody found Edit. */
 @media (hover: hover) and (pointer: fine) {
   .dtable td[data-actions] > * {
-    opacity: 0;
+    opacity: 0.45;
     transition: opacity 0.12s ease;
   }
   .dtable tr:hover td[data-actions] > *,
-  .dtable tr:focus-within td[data-actions] > * {
+  .dtable tr:focus-within td[data-actions] > *,
+  .dtable td[data-actions] > *:has([role="dialog"]) {
     opacity: 1;
   }
 }

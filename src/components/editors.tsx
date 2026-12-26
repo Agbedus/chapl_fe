@@ -827,6 +827,7 @@ export function BranchEditor({
           render: (state) => (
             <Row>
               {branch && <input type="hidden" name="id" value={branch.id} />}
+              {branch && <input type="hidden" name="church_id" value={branch.church_id} />}
               <Field label="Branch name" name="name" required defaultValue={branch?.name}
                      error={state.fieldErrors?.name} example="Adenta"
                      icon={<Building2 className="h-full w-full" />} />

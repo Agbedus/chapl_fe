@@ -74,7 +74,7 @@ export default async function BranchesPage() {
     { key: "capacity", label: "Seats", align: "right" },
     { key: "turnout", label: "Turnout", align: "right", width: "136px" },
     { key: "is_active", label: "Active" },
-    ...(isSuper ? [{ key: "actions", label: "Actions" }] : []),
+    ...(canWrite || isSuper ? [{ key: "actions", label: "" }] : []),
   ];
 
   const dash_ = <span className="text-ink-3">—</span>;
@@ -151,47 +151,24 @@ export default async function BranchesPage() {
             no
           </span>
         ),
-        ...(isSuper ? [<ActionButton key="delete" action={deleteRecord} fields={{ resource: "branches", id: r.id, church_id: r.church_id }} label="Delete" confirm={`Delete ${r.name}? Records with dependencies or role history must be deactivated instead.`} />] : []),
+        // Every field of the branch, its place and coordinates included,
+        // in the same stepped form that adds one.
+        ...(canWrite || isSuper
+          ? [
+              <span key="actions" className="flex items-center justify-end gap-1.5">
+                {canWrite && <BranchEditor action={saveBranch} branch={r} />}
+                {isSuper && (
+                  <ActionButton
+                    action={deleteRecord}
+                    fields={{ resource: "branches", id: r.id, church_id: r.church_id }}
+                    label="Delete"
+                    confirm={`Delete ${r.name}? Records with dependencies or role history must be deactivated instead.`}
+                  />
+                )}
+              </span>,
+            ]
+          : []),
       ],
-      fields: canWrite
-        ? [
-            { key: "name", name: "name", value: r.name },
-            { key: "location", name: "location", value: r.location ?? "" },
-            { key: "service_times", name: "service_times", value: r.service_times ?? "" },
-            { key: "contact_phone", name: "contact_phone", value: r.contact_phone ?? "" },
-            {
-              key: "capacity",
-              name: "capacity",
-              type: "number" as const,
-              value: String(r.capacity ?? ""),
-            },
-            {
-              key: "is_active",
-              name: "is_active",
-              value: String(r.is_active),
-              options: [
-                { value: "true", label: "yes" },
-                { value: "false", label: "no" },
-              ],
-            },
-          ]
-        : undefined,
-      /*
-        Every field the action writes, not only the ones on screen.
-
-        `saveBranch` builds a complete PATCH body, so a field absent from
-        the form arrives as null and clears the stored value. The four
-        columns the row does not show ride along as hidden inputs — else
-        editing a phone number silently erases a branch's coordinates.
-      */
-      hidden: {
-        id: r.id,
-        church_id: r.church_id,
-        address: r.address ?? "",
-        contact_email: r.contact_email ?? "",
-        latitude: r.latitude != null ? String(r.latitude) : "",
-        longitude: r.longitude != null ? String(r.longitude) : "",
-      },
     };
   });
 
@@ -301,7 +278,7 @@ export default async function BranchesPage() {
         title="Every site"
         lede={
           canWrite
-            ? "Click the pencil to edit a row in place"
+            ? "Edit opens every detail of a branch, its address and map position included"
             : "Read-only at your level of access"
         }
         accent="var(--violet)"
