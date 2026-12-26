@@ -1,10 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import {
-  Bookmark,
-  Share2,
-} from "lucide-react";
+import { Bookmark, Check, MessageCircle, Phone, Share2 } from "lucide-react";
 
 import { gsap, ScrollTrigger, useGSAP } from "@/components/landing/motion";
 import { DotArt } from "@/components/landing/dot-art";
@@ -103,6 +100,64 @@ function Register() {
   );
 }
 
+/** Who missed Sunday, longest gone first. */
+const CALLS = [
+  { name: "Kofi Mensah", where: "Adenta", gone: 5 },
+  { name: "Efua Boateng", where: "Central", gone: 3 },
+  { name: "Yaw Darko", where: "Tema", gone: 2 },
+  { name: "Abena Ofori", where: "Kasoa", gone: 1 },
+];
+
+/**
+ * The follow-up list in miniature. Done settles a row in place: it goes
+ * quiet rather than vanishing, because a list that reorders itself under
+ * the cursor loses your place.
+ */
+function Calls() {
+  const [done, setDone] = useState<Set<number>>(() => new Set());
+  return (
+    <ul className="calls">
+      {CALLS.map((person, i) => {
+        const settled = done.has(i);
+        return (
+          <li key={person.name} className="call-row" data-done={settled ? "" : undefined}>
+            <div className="min-w-0">
+              <p className="truncate text-[13.5px] font-semibold tracking-tight text-ink">{person.name}</p>
+              <p className="truncate text-[12px] text-ink-3">
+                {person.where} · missed{" "}
+                <DotNumeral className="dm-inline" value={String(person.gone)} slots={1} cell="1.8px" label={`${person.gone}`} />{" "}
+                {person.gone === 1 ? "Sunday" : "Sundays"}
+              </p>
+            </div>
+            <span className="chip" aria-hidden>
+              <Phone className="h-3.5 w-3.5" strokeWidth={2} />
+            </span>
+            <span className="chip chip-whatsapp" aria-hidden>
+              <MessageCircle className="h-3.5 w-3.5" strokeWidth={2} />
+            </span>
+            <button
+              type="button"
+              className="tile-action"
+              aria-pressed={settled}
+              data-on={settled ? "" : undefined}
+              onClick={() =>
+                setDone((prev) => {
+                  const next = new Set(prev);
+                  if (next.has(i)) next.delete(i);
+                  else next.add(i);
+                  return next;
+                })
+              }
+            >
+              <Check className="h-3.5 w-3.5" strokeWidth={2.2} /> {settled ? "Done" : "Mark done"}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function Saved() {
   const [saved, setSaved] = useState(false);
   return (
@@ -181,10 +236,18 @@ export function Week() {
       visual: <Register />,
     },
     {
+      id: "calls",
+      hue: "var(--ruby)",
+      title: "Who to call on Monday.",
+      body: "Everyone who missed Sunday, longest gone first. Call or WhatsApp from the row, and mark it done.",
+      span: "md:col-span-2",
+      visual: <Calls />,
+    },
+    {
       id: "giving",
       hue: "var(--emerald)",
       title: "Giving, and whether it is holding up.",
-      body: "Tithes, offerings and pledges against the giver. Anonymous takes a name off the report, never off their own record.",
+      body: "Count the offering in against each giver and see every month beside the average. Anonymous takes a name off the report, never off their own record.",
       span: "md:col-span-2",
       visual: (
         <div className="months flex items-end gap-[9px]" aria-hidden>
@@ -206,7 +269,7 @@ export function Week() {
       small: true,
       hue: "var(--ruby)",
       title: "Prayer and care.",
-      body: "Members ask for prayer or a call from the app. Leaders see it the same hour.",
+      body: "Members ask for prayer or a call from the app. It reaches the people whose job it is the same hour.",
       visual: (
         <span className="tile-icon beat">
           <DotArt art="heart" cell="4.5px" gap="2px" still />
@@ -218,7 +281,7 @@ export function Week() {
       small: true,
       hue: "var(--gold)",
       title: "Events that remind people.",
-      body: "Register, get a reminder the day before, and let a weekly service repeat itself.",
+      body: "Registration, a reminder before, and a weekly service that repeats itself. Today's goes live in one press.",
       visual: (
         <span className="tile-icon ring-bell">
           <DotArt art="calendar" cell="4px" gap="2px" still />
@@ -237,7 +300,7 @@ export function Week() {
       small: true,
       hue: "var(--cobalt)",
       title: "Notices, live.",
-      body: "Posted once, on every phone in that branch the moment it goes out.",
+      body: "Posted once, on every phone in that branch the moment it goes out, and on Sunday's screen.",
       visual: (
         <span className="ripple" aria-hidden>
           <span className="tile-icon">
@@ -261,6 +324,30 @@ export function Week() {
       title: "Each leader, their part.",
       body: "A cell leader sees their twelve, a pastor their branch. Every change stays on the record.",
       visual: <Scope />,
+    },
+    {
+      id: "inbox",
+      small: true,
+      hue: "var(--ruby)",
+      title: "One inbox.",
+      body: "Every notification sorted by topic, Sunday to giving, with what is unread counted.",
+      visual: (
+        <span className="tile-icon">
+          <DotArt art="inbox" cell="4px" gap="2px" still />
+        </span>
+      ),
+    },
+    {
+      id: "data",
+      small: true,
+      hue: "var(--ink-2)",
+      title: "Their data, theirs.",
+      body: "Anyone can download everything held about them, or close their account, from their own settings.",
+      visual: (
+        <span className="tile-icon">
+          <DotArt art="shield" cell="4px" gap="2px" still />
+        </span>
+      ),
     },
   ];
 

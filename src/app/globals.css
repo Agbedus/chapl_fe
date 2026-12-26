@@ -7829,3 +7829,245 @@ body:has(.presenter) .consent {
     max-height: none;
   }
 }
+
+/* The screen at the front (`landing/run-of-service.tsx`): the slide on a
+   16:9 screen that stays dark in both themes, the run beneath it, and
+   the remote beside it. Type on the screen is sized in container units,
+   so a slide reads the same at any width, as it does on a projector. */
+.svc-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 980px) {
+  .svc-grid { grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr); }
+}
+.svc-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  container-type: inline-size;
+  border: 1px solid #1c2029;
+  border-radius: 20px;
+  background: #050608;
+  color: #eef0f4;
+}
+.svc-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 7cqw 8cqw;
+  animation: svc-in 420ms var(--ease-out) both;
+}
+@keyframes svc-in {
+  from { opacity: 0; transform: translateY(1.2cqw); }
+}
+.svc-center {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.svc-left {
+  margin-block: auto;
+  max-width: 80cqw;
+}
+.svc-split {
+  margin-block: auto;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6cqw;
+  width: 100%;
+}
+.svc-screen .dm { color: inherit; }
+.svc-gold { color: #ffc247; }
+.svc-gold .dm-c:not([data-on]) {
+  box-shadow: inset 0 0 0 1px rgba(255, 194, 71, 0.1);
+}
+.svc-kicker {
+  font-size: max(10px, 1.7cqw);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+.svc-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 6.4cqw;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+.svc-title-xl { font-size: 9cqw; }
+.svc-title-sm { font-size: 4.6cqw; }
+.svc-line {
+  font-size: max(11px, 2.3cqw);
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.72);
+}
+.svc-small {
+  font-size: max(10px, 1.7cqw);
+  color: rgba(255, 255, 255, 0.72);
+}
+.svc-verse {
+  font-family: var(--font-display);
+  font-size: 4.2cqw;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.svc-list {
+  display: grid;
+  gap: 1.4cqw;
+  font-family: var(--font-display);
+  font-size: 3.6cqw;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.svc-list-meta li {
+  display: flex;
+  justify-content: space-between;
+  gap: 4cqw;
+  min-width: 60cqw;
+}
+.svc-list-meta span {
+  font-family: var(--font-sans);
+  font-size: 2.2cqw;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.55);
+}
+.svc-bar {
+  margin-top: 0.7cqw;
+  height: 1.1cqw;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.svc-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #7595ff;
+  transform-origin: left;
+  animation: svc-grow 700ms var(--ease-out) both;
+}
+@keyframes svc-grow {
+  from { transform: scaleX(0); }
+}
+.svc-seats {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 0.9cqw;
+  color: #ffc247;
+}
+.svc-seats i {
+  aspect-ratio: 1;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(255, 194, 71, 0.35);
+}
+.svc-seats i[data-on] {
+  animation: svc-seat 400ms ease both;
+}
+@keyframes svc-seat {
+  from { background: transparent; }
+  to { background: currentColor; box-shadow: none; }
+}
+.svc-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+.svc-chip,
+.svc-moment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.32rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  background: var(--paper);
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+.svc-chip[data-title] { color: var(--teal); }
+.svc-chip[data-on] {
+  border-color: color-mix(in oklab, var(--gold) 60%, var(--line));
+  background: color-mix(in oklab, var(--gold) 10%, var(--paper));
+  color: var(--ink);
+}
+.svc-moment:disabled { opacity: 0.45; }
+@media (hover: hover) and (pointer: fine) {
+  .svc-chip:hover,
+  .svc-moment:not(:disabled):hover { border-color: var(--line-strong); color: var(--ink); }
+}
+.svc-remote {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: clamp(1.25rem, 2.6vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+}
+.svc-ready {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--emerald);
+}
+.svc-now {
+  margin-top: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.svc-pad {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 0.6rem;
+}
+.svc-pad .btn { justify-content: center; }
+.svc-pad .btn:disabled { opacity: 0.45; }
+@media (prefers-reduced-motion: reduce) {
+  .svc-slide,
+  .svc-bar i,
+  .svc-seats i[data-on] { animation-duration: 1ms; animation-delay: 0ms !important; }
+}
+
+/* The week's follow-up tile: a row per person, settled in place. */
+.calls {
+  display: grid;
+  gap: 0.45rem;
+  width: 100%;
+}
+.call-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.55rem 0.45rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  transition: opacity 260ms ease;
+}
+.call-row .tile-action { padding: 0.3rem 0.6rem; font-size: 12.5px; }
+.call-row .tile-action[data-on] {
+  color: var(--emerald);
+  border-color: color-mix(in oklab, var(--emerald) 45%, var(--line));
+}
+.call-row[data-done] > :not(.tile-action) { opacity: 0.4; }
+@media (max-width: 420px) {
+  .call-row .chip { display: none; }
+}
+/* A ledger cell that is only words: as tall as its words. */
+.tile.tile-note {
+  min-height: 0;
+  gap: 0;
+  padding: 1.4rem 1.5rem 1.3rem;
+}

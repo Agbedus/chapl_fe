@@ -41,6 +41,11 @@ export const ART = {
     hue: "var(--ink-2)",
     rows: [".#####.", "#.....#", "......#", "....##.", "...#...", "...#...", ".......", "...#..."],
   },
+  // The service: a screen at the front, and the room facing it.
+  service: {
+    hue: "var(--gold)",
+    rows: ["###########", "#.........#", "#...@@@...#", "#.........#", "###########", "...........", "#.#.#.#.#.#", ".#.#.#.#.#."],
+  },
   // Try Sunday: a room, and you in it.
   try: { hue: "var(--emerald)", rows: ["#.#.#.#.#", ".........", "#.#.#.#.#", ".........", "#.#.@.#.#", ".........", "#.#.#.#.#"] },
   // The week's tiles and the members' doors. These take the colour of
@@ -54,6 +59,9 @@ export const ART = {
   coins: { hue: "currentColor", rows: ["....#", "..#.#", "..#.#", "#.#.#", "#.#.#"] },
   pray: { hue: "currentColor", rows: [".#.#.", "#####", "#####", ".###.", "..#.."] },
   pin: { hue: "currentColor", rows: [".###.", "##@##", ".###.", "..#..", "..#.."] },
+  call: { hue: "currentColor", rows: ["##...", "##...", ".#...", ".##..", "..###", "...##"] },
+  inbox: { hue: "currentColor", rows: ["#######", "#.....#", "#.....#", "###.###", "#..@..#", "#######"] },
+  shield: { hue: "currentColor", rows: ["#######", "#######", "###@###", ".#####.", "..###..", "...#..."] },
 } as const;
 
 export type ArtName = keyof typeof ART;

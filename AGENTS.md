@@ -203,12 +203,22 @@ node, so hide a button with a wrapper, not a class on it.
 Below the story, GSAP does the rest, each with a reason. The light
 sections carry `.quiet-dots`: a faint dot grid that breathes, and a
 brighter patch of it following the pointer (`quiet-dots.tsx`, one
-listener for the page). **Try Sunday** (`try-sunday.tsx`, `#try`, between the week and the media
-room) lets a visitor do what a member does: the screen at the front
+listener for the page). Below the story the page runs: Try Sunday, the
+screen at the front, the week, the media room, members, questions, the
+verse and the ask. **Try Sunday** (`try-sunday.tsx`, `#try`) lets a
+visitor do what a member does: the screen at the front
 shows the code in dots, the phone takes six characters (or "Type it for
 me"), and the right code seats you, ringed, in a room of 120 whose count
 the screen and phone share, then puts the question up with your hand in
-your answer. Nothing leaves the page. The media room's waveform is
+your answer. Nothing leaves the page. **The screen at the front**
+(`run-of-service.tsx`, `#service`) is the leader's side of the same
+Sunday: a 16:9 slide dark in both themes, sized in container units, the
+run of service as chips beneath it, and a remote beside it whose Next,
+Back and Blank move the screen; the moments add a title slide after the
+current one. Its figures are dot numerals and its times are words, and
+a new kind of slide in the product is worth a slide here. The week opens
+on **Who to call on Monday**, rows settled in place by Mark done, and
+ends on the inbox and members' own data. The media room's waveform is
 columns of dots that the scroll plays until somebody touches it; after
 that, play runs in real time and a click, drag or arrow key seeks. The
 week's tiles and the members' doors are drawn in `DotArt` too, in

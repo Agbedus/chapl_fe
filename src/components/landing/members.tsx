@@ -20,7 +20,7 @@ import { Stopped } from "@/components/landing/stop";
 type Door = { art: ArtName; hue: string; title: string; body: string };
 
 const doors: Door[] = [
-  { art: "checkin", hue: "var(--gold)", title: "Check in with a code", body: "Six letters on the screen at the front, and they are counted." },
+  { art: "checkin", hue: "var(--gold)", title: "Check in with a code", body: "Told the moment their service opens. Six letters from the screen, and they are counted." },
   { art: "hand", hue: "var(--cobalt)", title: "Answer the room", body: "The question the pastor asks arrives on their phone. One tap." },
   { art: "play", hue: "var(--violet)", title: "Keep a sermon", body: "Save it, listen on the way home, send it to a friend." },
   { art: "coins", hue: "var(--emerald)", title: "See what they gave", body: "Their own record, anonymous gifts included, whenever they ask." },

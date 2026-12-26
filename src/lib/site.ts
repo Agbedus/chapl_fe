@@ -8,7 +8,7 @@
 export const SITE_NAME = "Christli";
 
 export const SITE_DESCRIPTION =
-  "Christli holds a multi-site church in one place: branches and cell groups, attendance and sermons, birthdays and follow-ups — plus a door in for every member.";
+  "Christli holds a multi-site church in one place: branches and cell groups, Sunday check-in and the slides on the screen, sermons, giving and follow-ups — plus a door in for every member.";
 
 export const SITE_URL = (
   process.env.SITE_URL ??

@@ -3,6 +3,7 @@ import { Media } from "@/components/sections/media";
 import { Scripture } from "@/components/sections/scripture";
 import { FAQ } from "@/components/landing/faq";
 import { Members } from "@/components/landing/members";
+import { RunOfService } from "@/components/landing/run-of-service";
 import { QuietDots } from "@/components/landing/quiet-dots";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
 import { Story } from "@/components/landing/story";
@@ -17,9 +18,10 @@ import { SiteNav } from "@/components/site-nav";
  * The story at the top is the argument: the congregation drawn one dot
  * per person, moved by the scroll through the church, its branches, its
  * cells, Sunday's room and one name (`components/landing/story.tsx`).
- * What follows is the week the product runs, a Sunday check-in to
- * try, the media room, the
- * member's side, the questions leaders ask, the verse and the ask.
+ * What follows is Sunday from both sides (a check-in to try, then the
+ * screen at the front and the remote that drives it), the rest of the
+ * week, the media room, the member's side, the questions leaders ask,
+ * the verse and the ask.
  */
 export default function Home() {
   return (
@@ -29,8 +31,9 @@ export default function Home() {
       <SiteNav />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Story />
-        <Week />
         <TrySunday />
+        <RunOfService />
+        <Week />
         <Media />
         <Members />
         <FAQ />

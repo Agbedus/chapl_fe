@@ -11,8 +11,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 const LINKS: { href: string; label: string; key: string; blurb: string; art: ArtName }[] = [
   { href: "#one", label: "How it works", key: "story", blurb: "From one person to the whole church", art: "one" },
-  { href: "#week", label: "The week", key: "week", blurb: "Everything between Sundays", art: "week" },
   { href: "#try", label: "Try Sunday", key: "try", blurb: "Check in the way a member does", art: "try" },
+  { href: "#service", label: "The service", key: "service", blurb: "Slides on the screen, a remote in hand", art: "service" },
+  { href: "#week", label: "The week", key: "week", blurb: "Everything between Sundays", art: "week" },
   { href: "#media", label: "Media", key: "media", blurb: "Sermons, kept and shared", art: "media" },
   { href: "#members", label: "For members", key: "members", blurb: "A door in for every person", art: "members" },
   { href: "#questions", label: "Questions", key: "questions", blurb: "What leaders ask first", art: "questions" },
@@ -56,7 +57,7 @@ export function NavIsland({
   // Which section is being read, from a band across the middle of the screen.
   useEffect(() => {
     const targets = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-chapter], #week, #try, #media, #members, #questions"),
+      document.querySelectorAll<HTMLElement>("[data-chapter], #try, #service, #week, #media, #members, #questions"),
     );
     if (targets.length === 0) return;
     const keyOf = (el: Element) => (el.hasAttribute("data-chapter") ? "story" : el.id);

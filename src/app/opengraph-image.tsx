@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { LanternImage } from "@/lib/lantern-image";
 
 export const alt = "Christli — one church, every branch, every name";
 export const size = { width: 1200, height: 630 };
@@ -23,10 +24,7 @@ export default function OpengraphImage() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#ffffff", padding: "84px 96px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-          <svg width="96" height="96" viewBox="0 0 24 24">
-            <path d="M4.2 22.4V9.6a7.8 7.8 0 0 1 15.6 0v12.8a.6.6 0 0 1-.6.6H4.8a.6.6 0 0 1-.6-.6Z" fill="#2b50e8" />
-            <path d="M10.7 4.9h2.6v3.3h3.1v2.6h-3.1v7.9h-2.6v-7.9H7.6V8.2h3.1Z" fill="#ffffff" />
-          </svg>
+          <LanternImage size={104} />
           <div style={{ fontSize: 84, fontWeight: 700, letterSpacing: -3, color: "#0e1116" }}>Christli</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -34,7 +32,7 @@ export default function OpengraphImage() {
             One church. Every branch, every name.
           </div>
           <div style={{ fontSize: 30, color: "#4a5261" }}>
-            Branches, cells, Sundays, giving and care, with an app for every member.
+            Branches, cells, Sunday&apos;s screen, giving and care, with an app for every member.
           </div>
         </div>
         <div style={{ display: "flex", gap: 14 }}>

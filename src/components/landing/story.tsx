@@ -55,7 +55,7 @@ const chapters = [
     id: "sunday",
     rail: "Sunday",
     title: "Sunday, live.",
-    body: "Members check in with the code on the screen. You watch the room fill from your phone, branch by branch.",
+    body: "Members check in with the code on the screen. You watch the room fill from your phone, branch by branch, and know on Monday who was missed.",
   },
   {
     id: "ask",
@@ -327,7 +327,7 @@ export function Story() {
           <div className="max-w-[34rem]">
             <p className="hero-hint rise" style={{ animationDelay: "0ms" }}>
               <span className="hero-hint-dot" aria-hidden />
-              Sunday check-in, live
+              Live service, from check-in to the last slide
             </p>
             <h1 className="display rise text-[clamp(2.8rem,6.4vw,5.2rem)]" style={{ animationDelay: "60ms" }}>
               One church.
@@ -343,8 +343,8 @@ export function Story() {
               className="rise mt-5 max-w-[27rem] text-[16px] leading-[1.6] text-ink-2 sm:mt-7 sm:text-[17px]"
               style={{ animationDelay: "140ms" }}
             >
-              Set up your church once: branches, cells, Sundays, giving and care. Every member gets an app of their
-              own.
+              Set up your church once: branches, cells, giving and care. Run Sunday from the screen at the front,
+              and give every member an app of their own.
             </p>
             <div className="rise mt-7 flex flex-wrap items-center gap-3 sm:mt-9" style={{ animationDelay: "210ms" }}>
               <Magnetic>

@@ -21,7 +21,7 @@ const QUESTIONS = [
   },
   {
     q: "Do our members have to download an app?",
-    a: "No. Everything a member can do works on the web. The phone app for iPhone and Android is there for the people who would rather have it in their pocket.",
+    a: "No. Everything a member can do works on the web, on a phone, a tablet or a computer. The app for iPhone and Android is there for the people who would rather have it in their pocket.",
   },
   {
     q: "Who can see what?",
@@ -29,11 +29,19 @@ const QUESTIONS = [
   },
   {
     q: "How does Sunday check-in work?",
-    a: "A leader opens check-in and a six-letter code goes up on the screen. Members enter it on their phones, they are counted, and you can watch the room fill as it happens.",
+    a: "A leader opens check-in, from the day's service or on its own, and a six-letter code goes up on the screen. Members are told the service has opened, type the code on their phones and are counted. You watch the room fill as it happens, and on Monday the people who were missing are listed, longest gone first.",
+  },
+  {
+    q: "Can it run the slides on our screen?",
+    a: "Yes. Christli puts the run of service together from your week: the welcome, a countdown, the check-in code, the room, the message, readings, songs, questions, notices and birthdays. Present opens it in a window of its own for the projector, and you can move it on from the laptop, a phone or an iPad. Any leader who can run that service can drive it, and nobody else.",
+  },
+  {
+    q: "What do we need on a Sunday?",
+    a: "A computer connected to the screen, with Christli open in the browser, and a phone for whoever is running it. Nothing to install. Members use the phone they already carry.",
   },
   {
     q: "Is our church's information kept private?",
-    a: "Each church sees only its own people. Signing in is handled on our servers rather than in the browser, and every change anyone makes is kept on an audit trail you can read.",
+    a: "Each church sees only its own people. Signing in is handled on our servers rather than in the browser, and every change anyone makes is kept on an audit trail you can read. There are no adverts and no tracking. Anyone can download everything held about them, or delete their account, from their own settings.",
   },
 ] as const;
 
