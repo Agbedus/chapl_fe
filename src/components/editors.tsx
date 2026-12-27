@@ -924,9 +924,11 @@ export function BranchEditor({
             <Row>
               {branch && <input type="hidden" name="id" value={branch.id} />}
               {branch && <input type="hidden" name="church_id" value={branch.church_id} />}
-              <Field label="Branch name" name="name" required defaultValue={branch?.name}
-                     error={state.fieldErrors?.name} example="Adenta"
-                     icon={<Building2 className="h-full w-full" />} />
+              <div className={branch ? "sm:col-span-2" : undefined}>
+                <Field label="Branch name" name="name" required defaultValue={branch?.name}
+                       error={state.fieldErrors?.name} example="Adenta"
+                       icon={<Building2 className="h-full w-full" />} />
+              </div>
               {!branch && (
                 <Field label="Code" name="code" error={state.fieldErrors?.code} example="ADT"
                        icon={<Hash className="h-full w-full" />}
@@ -1031,9 +1033,11 @@ export function CellEditor({
           render: (state) => (
             <Row>
               {cell && <input type="hidden" name="id" value={cell.id} />}
-              <Field label="Cell name" name="name" required defaultValue={cell?.name}
-                     error={state.fieldErrors?.name} example="Bethany"
-                     icon={<Compass className="h-full w-full" />} />
+              <div className={cell ? "sm:col-span-2" : undefined}>
+                <Field label="Cell name" name="name" required defaultValue={cell?.name}
+                       error={state.fieldErrors?.name} example="Bethany"
+                       icon={<Compass className="h-full w-full" />} />
+              </div>
               {!cell && (
                 <Field label="Code" name="code" error={state.fieldErrors?.code} example="CEN-04"
                        icon={<Hash className="h-full w-full" />}
@@ -1073,12 +1077,12 @@ export function CellEditor({
               </Wide>
               <TimeField label="Time" name="meeting_time"
                          defaultValue={cell?.meeting_time ?? ""} />
+              <Field label="Where" name="host_location" defaultValue={cell?.host_location ?? ""}
+                     example="Melissa Village" icon={<MapPin className="h-full w-full" />} />
               <Select label="How often" name="meeting_frequency" options={FREQUENCIES}
                       icon={<Clock className="h-full w-full" />}
                       defaultValue={cell?.meeting_frequency ?? ""}
                       placeholder="How often · e.g. Weekly" />
-              <Field label="Where" name="host_location" defaultValue={cell?.host_location ?? ""}
-                     example="Melissa Village" icon={<MapPin className="h-full w-full" />} />
             </Row>
           ),
         },
@@ -1226,10 +1230,12 @@ export function SelfEditor({ action, person }: { action: Action; person: Person 
               <Select label="Gender" name="gender" options={GENDERS}
                       icon={<Users className="h-full w-full" />}
                       defaultValue={person.gender ?? ""} placeholder="Gender · optional" />
-              <Select label="Marital status" name="marital_status" options={MARITAL}
-                      icon={<Heart className="h-full w-full" />}
-                      defaultValue={person.marital_status ?? ""}
-                      placeholder="Marital status · optional" />
+              <Wide>
+                <Select label="Marital status" name="marital_status" options={MARITAL}
+                        icon={<Heart className="h-full w-full" />}
+                        defaultValue={person.marital_status ?? ""}
+                        placeholder="Marital status · optional" />
+              </Wide>
               <Wide>
                 <ImageField label="Photo" name="avatar_url" round
                             defaultValue={person.avatar_url ?? ""}
@@ -2201,8 +2207,10 @@ export function GiftEditor({
               <Select label="Method" name="payment_method" options={PAYMENT_METHODS}
                       icon={<Wallet className="h-full w-full" />}
                       placeholder="Method · optional" />
-              <Field label="Receipt number" name="receipt_number" example="R-00412"
-                     icon={<Hash className="h-full w-full" />} />
+              <Wide>
+                <Field label="Receipt number" name="receipt_number" example="R-00412"
+                       icon={<Hash className="h-full w-full" />} />
+              </Wide>
               <Wide>
                 <Area label="Note" name="description" rows={2}
                       placeholder="Note · anything worth remembering about this gift · optional" />
@@ -2380,10 +2388,12 @@ export function SermonEditor({
           <Field label="Audio link" name="audio_url" type="url" defaultValue={sermon?.audio_url ?? ""}
                  placeholder="Audio link · optional" icon={<Link2 className="h-full w-full" />} />
           <div className="grid gap-2.5 sm:grid-cols-2">
-            <Select label="Branch" name="branch_id" options={branches}
-                    defaultValue={sermon?.branch_id ?? ""}
-                    placeholder="Branch · leave empty for the whole church"
-                    icon={<Building2 className="h-full w-full" />} />
+            <Wide>
+              <Select label="Branch" name="branch_id" options={branches}
+                      defaultValue={sermon?.branch_id ?? ""}
+                      placeholder="Branch · leave empty for the whole church"
+                      icon={<Building2 className="h-full w-full" />} />
+            </Wide>
             <Select label="Status" name="is_published" required
                     defaultValue={sermon ? String(sermon.is_published) : "true"}
                     icon={<ToggleLeft className="h-full w-full" />}

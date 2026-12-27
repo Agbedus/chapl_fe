@@ -155,17 +155,20 @@ export function DepartmentGrid({
             <BarsChart
               data={bars}
               colorByLabel={barTones}
-              height={Math.max(140, bars.length * 26 + 24)}
+              // As tall as the cards beside it (a row of two is 92px and an
+              // 8px gap), so the two columns end level.
+              height={Math.max(140, bars.length * 26 + 24, Math.ceil(Math.min(ranked.length, 10) / 2) * 100 - 8)}
               ariaLabel={`People serving on each team in ${scope.label}`}
             />
           </div>
 
           {/* ---------------- dots, right ---------------- */}
-          <div>
+          {/* The cards share out the chart's height, so the two end level. */}
+          <div className="flex flex-col">
             <p className="mb-2 text-[11px] uppercase tracking-[0.12em] text-ink-3">
               One dot is one person
             </p>
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <ul className="grid flex-1 auto-rows-fr gap-2 sm:grid-cols-2">
               {ranked.slice(0, 10).map((dept) => (
                 <li key={dept.id} className="sheet">
                   <div className="mb-2 flex items-baseline justify-between gap-2">

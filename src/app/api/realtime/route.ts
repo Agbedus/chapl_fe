@@ -16,17 +16,20 @@ export async function GET(request: Request) {
   if (process.env.NODE_ENV === "production") {
     return new Response(null, { status: 404 });
   }
-  if (!(await cookies()).get(TOKEN_COOKIE)?.value) {
+  const asked = new URL(request.url).searchParams;
+  // A guest's preacher's screen has a link instead of a sign-in; the API checks it.
+  const stage = asked.has("stage");
+  if (!stage && !(await cookies()).get(TOKEN_COOKIE)?.value) {
     return new Response(null, { status: 401 });
   }
-  const ticket = new URL(request.url).searchParams.get("ticket");
+  const ticket = asked.get(stage ? "token" : "ticket");
   if (!ticket || !/^[A-Za-z0-9_-]{32,128}$/.test(ticket)) {
     return new Response(null, { status: 400 });
   }
 
   // The destination is server configuration, never a URL from the caller.
-  const url = new URL(`${API_URL.replace(/^http/, "ws")}/realtime/ws`);
-  url.searchParams.set("ticket", ticket);
+  const url = new URL(`${API_URL.replace(/^http/, "ws")}/realtime/${stage ? "stage" : "ws"}`);
+  url.searchParams.set(stage ? "token" : "ticket", ticket);
   const socket = new WebSocket(url, { handshakeTimeout: 10_000, maxPayload: 1024 * 1024 });
   const encoder = new TextEncoder();
   let finish = () => {};

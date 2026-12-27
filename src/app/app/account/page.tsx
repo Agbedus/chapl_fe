@@ -157,20 +157,6 @@ export default async function AccountPage({
   const home = me.memberships[0] ?? null;
   const theirAge = age(record?.date_of_birth ?? me.date_of_birth);
 
-  /*
-   * Whether level bottoms are worth having.
-   *
-   * The two columns are made to end level by giving the last panel in
-   * each `fill`, which is right when both sides have something to say.
-   * It is wrong for someone with no attendance, no department and no
-   * giving: their left column is three empty states, and stretching
-   * those to meet a tall record turns a short page into a tall void.
-   * So the stretch is switched off and the columns keep their natural
-   * heights — an uneven bottom edge beats a panel of nothing.
-   */
-  const balanced =
-    services.length > 0 || serving.length > 0 || (giving?.gifts ?? 0) > 0;
-
   const facts = [
     (record?.date_of_birth ?? me.date_of_birth) && {
       icon: <Cake className="h-3.5 w-3.5" />,
@@ -234,9 +220,7 @@ export default async function AccountPage({
           seen from the inside. Both columns end level: each is a flex
           column whose last panel takes `fill`. */}
       <div
-        className={`grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px] ${
-          balanced ? "" : "lg:items-start"
-        }`}
+        className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]"
       >
         {/* ================= your life in the church ================= */}
         <div className="flex flex-col gap-3">
@@ -501,9 +485,9 @@ export default async function AccountPage({
             </Panel>
           </div>
 
-          <div className={`grid gap-3 sm:grid-cols-2 ${balanced ? "flex-1" : ""}`}>
+          <div className="grid flex-1 gap-3 sm:grid-cols-2">
             <Panel
-              fill={balanced}
+              fill
               title="What you serve on"
               accent="var(--teal)"
             >
@@ -537,7 +521,7 @@ export default async function AccountPage({
 
             {giving && giving.gifts > 0 ? (
               <Panel
-                fill={balanced}
+                fill
                 title="What you give for"
                 lede={`${giving.gifts} completed gift${giving.gifts === 1 ? "" : "s"}${
                   giving.anonymous ? ` · ${money(giving.anonymous, currency)} given anonymously, shown only to you` : ""
@@ -545,7 +529,7 @@ export default async function AccountPage({
                 accent="var(--emerald)"
               >
                 <RingPanel
-                  fill={balanced}
+                  fill
                   columns={1}
                   value={money(giving.total, currency)}
                   label="all time"
@@ -567,7 +551,7 @@ export default async function AccountPage({
               </Panel>
             ) : (
               <Panel
-                fill={balanced}
+                fill
                 title="Your giving"
                 accent="var(--emerald)"
               >

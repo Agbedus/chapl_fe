@@ -17,7 +17,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import type { FormState } from "@/app/actions/auth";
-import { API_URL, api } from "@/lib/api";
+import { api } from "@/lib/api";
 import type {
   Assignment,
   Branch,
@@ -29,6 +29,7 @@ import type {
   Person,
   Role,
 } from "@/lib/types";
+import { liveUrl } from "@/lib/live-url";
 import { ROLE_LABEL, ROLE_SCOPE } from "@/lib/types";
 
 const str = (data: FormData, key: string) => String(data.get(key) ?? "").trim();
@@ -555,18 +556,7 @@ export async function realtimeTicket(): Promise<{ ticket: string; url: string } 
   const result = await api<{ ticket: string }>("/realtime/ticket", {
     method: "POST",
   });
-  // Where to connect, worked out here from the API's own address — the
-  // browser cannot see CHAPL_API_URL, and the old fallback pointed every
-  // deployed tab at ws://localhost:8000, which never connected (and an
-  // https page may not open ws:// at all). https becomes wss.
-  const apiHost = new URL(API_URL).hostname;
-  // A phone cannot reach the development computer through localhost.
-  // Relay a local API through Next so only the frontend needs forwarding.
-  const localRelay = process.env.NODE_ENV === "development" &&
-    ["localhost", "127.0.0.1", "[::1]"].includes(apiHost);
-  const url = process.env.NEXT_PUBLIC_WS_URL ||
-    (localRelay ? "/api/realtime" : `${API_URL.replace(/^http/, "ws")}/realtime/ws`);
-  return result.ok ? { ticket: result.data.ticket, url } : null;
+  return result.ok ? { ticket: result.data.ticket, url: liveUrl() } : null;
 }
 
 /** A member asks for prayer, or asks to be called. */

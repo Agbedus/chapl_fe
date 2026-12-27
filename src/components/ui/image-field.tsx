@@ -18,13 +18,13 @@ const ROOM = 700_000;
 
 /** Draws the file small. A face is cropped square; a logo keeps its shape
  *  and, where it can, its see-through background. */
-async function shrink(file: File, square: boolean): Promise<string> {
+export async function shrink(file: File, square: boolean, edge = EDGE): Promise<string> {
   const picture = await createImageBitmap(file);
   const side = Math.min(picture.width, picture.height);
   const from = square
     ? { x: (picture.width - side) / 2, y: (picture.height - side) / 2, w: side, h: side }
     : { x: 0, y: 0, w: picture.width, h: picture.height };
-  const scale = Math.min(1, EDGE / Math.max(from.w, from.h));
+  const scale = Math.min(1, edge / Math.max(from.w, from.h));
 
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(from.w * scale);
@@ -42,7 +42,12 @@ async function shrink(file: File, square: boolean): Promise<string> {
   paint.fillStyle = "#fff";
   paint.fillRect(0, 0, canvas.width, canvas.height);
   draw();
-  return canvas.toDataURL("image/jpeg", 0.85);
+  // A photo for the wall may need more squeezing to fit one post.
+  for (const quality of [0.85, 0.7, 0.55]) {
+    const jpeg = canvas.toDataURL("image/jpeg", quality);
+    if (jpeg.length <= ROOM || edge <= EDGE) return jpeg;
+  }
+  return shrink(file, square, Math.round(edge * 0.75));
 }
 
 export function ImageField({

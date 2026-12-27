@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { api } from "@/lib/api";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ACTIONS = new Set(["next", "prev", "first", "last", "goto", "blank", "end", "state", "hello", "style", "screen", "rename", "resume", "undo"]);
+const ACTIONS = new Set(["next", "prev", "first", "last", "goto", "blank", "end", "state", "hello", "style", "screen", "rename", "resume", "undo", "edit"]);
 
 /**
  * The deck's signals between a service's screens and remotes, passed to
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   // A signal is a few hundred bytes; two hundred slide titles a few KB.
   // Anything near this is not a remote, and the style object is passed on
   // to the API as it came, so it stops here.
-  const LIMIT = 64_000;
+  const LIMIT = 200_000;
   if (Number(request.headers.get("content-length") ?? 0) > LIMIT) {
     return NextResponse.json({ sent: false }, { status: 413 });
   }
@@ -66,6 +66,12 @@ export async function POST(request: Request) {
     ...(typeof body.resumeSlide === "number" ? { resumeSlide: body.resumeSlide } : {}),
     ...(typeof body.canUndo === "boolean" ? { canUndo: body.canUndo } : {}),
     ...(body.style && typeof body.style === "object" && !Array.isArray(body.style) ? { style: body.style } : {}),
+    ...(body.run && typeof body.run === "object" && !Array.isArray(body.run) ? { run: body.run } : {}),
+    ...(body.now && typeof body.now === "object" && !Array.isArray(body.now) ? { now: body.now } : {}),
+    ...(body.stage && typeof body.stage === "object" && !Array.isArray(body.stage) ? { stage: body.stage } : {}),
+    ...(typeof body.runId === "string" ? { runId: body.runId } : {}),
+    ...(body.want === true ? { want: true } : {}),
+    ...(body.edit && typeof body.edit === "object" && !Array.isArray(body.edit) ? { edit: body.edit } : {}),
     ...(typeof body.slide === "number" ? { slide: body.slide } : {}),
     ...(typeof body.blank === "boolean" ? { blank: body.blank } : {}),
     ...(Array.isArray(body.titles) ? { titles: body.titles.slice(0, 200).map(String) } : {}),

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 
+import { rings } from "@/lib/cluster";
 import { gsap, useGSAP } from "@/components/landing/motion";
 import { DotNumeral } from "@/components/landing/dot-numeral";
 import { Stopped } from "@/components/landing/stop";
@@ -48,6 +49,13 @@ const RUN: Slide[] = [
   { id: "birthdays", kind: "birthdays", label: "Birthdays" },
   { id: "peace", kind: "peace", label: "Go in peace" },
 ];
+
+/* The week's birthdays, nearest first and biggest, as the screen groups them. */
+const FACE_NAMES = ["Ama", "Kojo", "Efua", "Nana"];
+const FACES = rings([1, 0.8, 0.69, 0.61], 1, 0.08);
+/** A place in the group as a percentage, rounded so server and browser agree. */
+const share = (n: number, from = FACES.radius) =>
+  `${Math.round(((n + from) / (FACES.radius * 2)) * 1000) / 10}%`;
 
 function clock(seconds: number) {
   const m = Math.floor(seconds / 60);
@@ -239,8 +247,7 @@ function SlideBody({ slide, left }: { slide: Slide; left: number }) {
     case "countdown":
       return (
         <div className="svc-center">
-          <p className="svc-kicker">We begin in</p>
-          <div className="svc-gold mt-[3cqw]">
+          <div className="svc-gold">
             <DotNumeral value={clock(left)} template="00:00" cell="1.6cqw" label={`${clock(left)} to go`} />
           </div>
         </div>
@@ -248,22 +255,20 @@ function SlideBody({ slide, left }: { slide: Slide; left: number }) {
     case "code":
       return (
         <div className="svc-center">
-          <p className="svc-kicker">Check in</p>
+          <p className="svc-kicker">Check in on Christli</p>
           <div className="svc-gold mt-[3cqw]">
             <DotNumeral value={CODE} cell="1.35cqw" label={`Code ${CODE}`} />
           </div>
-          <p className="svc-line mt-[3cqw]">Type it in Christli, under Live service</p>
         </div>
       );
     case "room":
       return (
         <div className="svc-split">
           <div>
-            <p className="svc-kicker">In the room</p>
-            <div className="svc-gold mt-[2cqw]">
+            <div className="svc-gold">
               <DotNumeral value="412" cell="1.25cqw" label="412 in the room" />
             </div>
-            <p className="svc-line mt-[1.5cqw]">of 560 on the roll</p>
+            <p className="svc-line mt-[1.5cqw]">of 560</p>
           </div>
           <div className="svc-seats" aria-hidden>
             {Array.from({ length: SEATS }, (_, i) => (
@@ -280,9 +285,8 @@ function SlideBody({ slide, left }: { slide: Slide; left: number }) {
       return (
         <div className="svc-center">
           <p className="svc-title">New here?</p>
-          <p className="svc-line mt-[2.5cqw] max-w-[70cqw]">
-            You are welcome. Check in with <b className="text-[#ffc247]">{CODE}</b>, and ask anyone at the door
-            about a cell near you.
+          <p className="svc-line mt-[2.5cqw]">
+            Check in with <b className="text-[#ffc247]">{CODE}</b>
           </p>
         </div>
       );
@@ -367,7 +371,13 @@ function SlideBody({ slide, left }: { slide: Slide; left: number }) {
       return (
         <div className="svc-center">
           <p className="svc-kicker">Birthdays this week</p>
-          <p className="svc-title svc-title-sm mt-[2cqw]">Ama · Kojo · Efua · Nana</p>
+          <div className="svc-faces" role="img" aria-label="Four faces, the nearest birthday the biggest">
+            {FACES.circles.map((c, i) => (
+              <i key={FACE_NAMES[i]} style={{ left: share(c.x - c.r), top: share(c.y - c.r), width: share(2 * c.r, 0), height: share(2 * c.r, 0) }}>
+                {FACE_NAMES[i][0]}
+              </i>
+            ))}
+          </div>
         </div>
       );
     case "peace":

@@ -118,7 +118,6 @@
   --accent: var(--cobalt);
   --accent-ink: #08090d;
 
-
   color: var(--ink);
 }
 
@@ -382,7 +381,6 @@ body {
   border-color: transparent;
   box-shadow: none;
 }
-
 
 /* The canvas of the signed-in half: flat mist, not paper, so a flat card
    still reads as a card against it — contrast does the work a shadow
@@ -1421,7 +1419,7 @@ form.modal-panel {
   left: 0;
   right: 0;
   top: 0;
-  height: 2.6rem;
+  height: 2.75rem;
   padding: 0;
   border: 0;
   background: transparent;
@@ -2612,7 +2610,6 @@ button.tile-action:active {
   animation: pop-in 0.15s var(--ease-out);
 }
 
-
 /* Flipped above the field, it has to grow downward from its own base. */
 .pop[data-up] {
   transform: translateY(-100%);
@@ -3532,7 +3529,6 @@ a.notif-row:active {
   height: 2.5rem;
 }
 
-
 /* ===================================================================
    The landing page, as an application
    ===================================================================
@@ -4432,7 +4428,6 @@ a.notif-row:active {
   .try-hands i.me { animation: none; }
   .try-poll { transition: none; transform: none; }
 }
-
 
 /* ===================================================================
    The dashboard's instruments
@@ -5958,7 +5953,7 @@ a.church-link:active {
 /* field: a form input */
 .lb-trigger[data-variant="field"] {
   width: 100%;
-  height: 2.6rem;
+  height: 2.75rem;
   padding: 0 0.75rem 0 0.875rem;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -6181,16 +6176,6 @@ a.church-link:active {
   align-items: center;
   gap: 0.5rem;
 }
-.live-room-tools {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-}
-.live-room .live-room-tool {
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
-}
 @media (max-width: 480px) {
   .live-room {
     padding: 1rem;
@@ -6226,7 +6211,6 @@ a.church-link:active {
   z-index: 200;
   display: grid;
   place-items: center;
-  padding: 6vh 7vw 9vh;
   background: #07080b;
   color: var(--ink);
   cursor: default;
@@ -6240,6 +6224,44 @@ a.church-link:active {
   background-size: 22px 22px;
   mask-image: radial-gradient(ellipse at 50% 40%, #000, transparent 75%);
   pointer-events: none;
+}
+/* The picture in the window (`deck-screen.tsx`): all of it, or the shape the
+   screen is, masked in black. Slides are sized by it and not the window. */
+.presenter:has(.presenter-screen[data-shape]) { background: #000; }
+.presenter-screen {
+  position: relative;
+  container-type: size;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--stage-ground);
+}
+.presenter-screen[data-shape] {
+  width: min(100vw, 100dvh * var(--shape));
+  height: min(100dvh, 100vw / var(--shape));
+}
+/* A length, so a container inside a slide (the hall, the faces) inherits the
+   screen's measure instead of taking its own. */
+@property --slide-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
+/* `--slide-w` is a hundredth of the width, as type sees it: a very wide screen is
+   sized by its height, and an upright one has height to spend. */
+.presenter-inner {
+  --slide-w: min(1cqw, 1.7778cqh);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 6cqh 7cqw 9cqh;
+  isolation: isolate;
+}
+@container (max-aspect-ratio: 9 / 10) {
+  .presenter-inner { --slide-w: min(1.4cqw, 1.7778cqh); }
+  .presenter .ps-events > li, .presenter .ps-ways > li { grid-template-columns: minmax(0, 1fr); row-gap: 0.4cqh; }
+  .presenter .ps-event-where { grid-column: 1; }
+}
+@container (min-aspect-ratio: 2 / 1) {
+  .presenter .ps-faces { width: min(56cqh, 86cqw); }
+  .presenter .ps-events > li { padding-block: 1.5cqh; }
 }
 .presenter[data-idle] {
   cursor: none;
@@ -6271,10 +6293,10 @@ a.church-link:active {
   animation-name: ps-back;
 }
 @keyframes ps-in {
-  from { opacity: 0; translate: 2.5vw 0; filter: blur(10px); }
+  from { opacity: 0; translate: 2.5cqw 0; filter: blur(10px); }
 }
 @keyframes ps-back {
-  from { opacity: 0; translate: -2.5vw 0; filter: blur(10px); }
+  from { opacity: 0; translate: -2.5cqw 0; filter: blur(10px); }
 }
 /* Lines of a reading or a song follow one another. */
 .ps-scripture > p,
@@ -6288,7 +6310,7 @@ a.church-link:active {
 .ps-scripture > p:nth-child(n + 4), .ps-lyrics > p:nth-child(n + 4), .ps-options > li:nth-child(n + 4), .ps-events > li:nth-child(n + 4) { animation-delay: 400ms; }
 .ps-scripture > p:nth-child(1), .ps-lyrics > p:nth-child(1), .ps-options > li:nth-child(1), .ps-events > li:nth-child(1) { animation-delay: 190ms; }
 @keyframes ps-line {
-  from { opacity: 0; translate: 0 1.2vh; }
+  from { opacity: 0; translate: 0 1.2cqh; }
 }
 /* An answer's bar grows to its share as the slide arrives. */
 .ps-option-bar {
@@ -6385,7 +6407,7 @@ a.church-link:active {
 .ps {
   display: flex;
   flex-direction: column;
-  gap: 3vh;
+  gap: 3cqh;
 }
 .ps-center {
   align-items: center;
@@ -6395,7 +6417,7 @@ a.church-link:active {
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
-  font-size: clamp(14px, 1.4vw, 24px);
+  font-size: clamp(14px, 1.4 * var(--slide-w), 24px);
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -6404,37 +6426,33 @@ a.church-link:active {
 .ps-title {
   max-width: 22ch;
   font-family: var(--font-display);
-  font-size: clamp(40px, 6.5vw, 120px);
+  font-size: clamp(40px, 6.5 * var(--slide-w), 120px);
   font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1.02;
 }
 .ps-lede {
-  font-size: clamp(16px, 1.9vw, 32px);
+  font-size: clamp(16px, 1.9 * var(--slide-w), 32px);
   color: var(--ink-2);
 }
 .ps-foot {
-  font-size: clamp(14px, 1.3vw, 22px);
+  font-size: clamp(14px, 1.3 * var(--slide-w), 22px);
   color: var(--ink-3);
 }
-.ps-foot .dm-inline {
-  --dm: clamp(2px, 0.22vw, 3.5px);
-  color: var(--ink);
-}
 .ps-code .dm {
-  --dm: clamp(8px, 1.5vw, 26px);
+  --dm: clamp(8px, 1.5 * var(--slide-w), 26px);
   color: var(--gold);
 }
 .ps-room {
   display: flex;
   flex-wrap: wrap;
-  gap: clamp(3px, calc(var(--seat, 0.9vw) * 0.4), 12px);
-  max-height: 46vh;
+  gap: clamp(3px, calc(var(--seat, 0.9 * var(--slide-w)) * 0.4), 12px);
+  max-height: 46cqh;
   overflow: hidden;
 }
 .ps-room > span {
-  width: clamp(7px, var(--seat, 0.9vw), 30px);
-  height: clamp(7px, var(--seat, 0.9vw), 30px);
+  width: clamp(7px, var(--seat, 0.9 * var(--slide-w)), 30px);
+  height: clamp(7px, var(--seat, 0.9 * var(--slide-w)), 30px);
   border-radius: 99px;
   box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--gold) 35%, transparent);
   transition: background-color 0.4s ease, box-shadow 0.4s ease;
@@ -6446,26 +6464,26 @@ a.church-link:active {
 .ps-question {
   max-width: 28ch;
   font-family: var(--font-display);
-  font-size: clamp(30px, 4.4vw, 80px);
+  font-size: clamp(30px, 4.4 * var(--slide-w), 80px);
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.08;
 }
 .ps-options {
   display: grid;
-  gap: 1.4vh;
+  gap: 1.4cqh;
 }
 .ps-options > li {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2vw;
+  gap: 2cqw;
   overflow: hidden;
-  padding: 1.6vh 1.6vw;
+  padding: 1.6cqh 1.6cqw;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.05);
-  font-size: clamp(16px, 1.9vw, 34px);
+  font-size: clamp(16px, 1.9 * var(--slide-w), 34px);
 }
 .ps-option-bar {
   position: absolute;
@@ -6503,34 +6521,6 @@ a.church-link:active {
 }
 
 /* --- run of service ---------------------------------------------------- */
-.deck-list {
-  display: grid;
-  /* A row is as wide as the drawer, not as its longest title: without the
-     minmax a long title pushed the switch off the edge. */
-  grid-template-columns: minmax(0, 1fr);
-  counter-reset: none;
-}
-.deck-list > li + li {
-  border-top: 1px solid var(--line-soft);
-}
-.deck-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0;
-  transition: opacity 0.2s ease;
-}
-.deck-row[data-off] {
-  opacity: 0.45;
-}
-.deck-n {
-  width: 1.25rem;
-  flex-shrink: 0;
-  text-align: right;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-3);
-}
 .deck-icon {
   display: grid;
   place-items: center;
@@ -6567,37 +6557,6 @@ a.church-link:active {
   font-size: 11.5px;
   color: var(--ink-3);
 }
-.deck-play {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  flex-shrink: 0;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: var(--ink-2);
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease, scale 0.12s var(--ease-out);
-}
-.deck-play:hover:not(:disabled) {
-  color: var(--accent-ink);
-  border-color: var(--accent);
-  background: var(--accent);
-}
-.deck-play:active:not(:disabled) {
-  scale: 0.94;
-}
-.deck-play:disabled {
-  opacity: 0.35;
-}
-@media (hover: hover) and (pointer: fine) {
-  .deck-row .deck-play {
-    opacity: 0;
-  }
-  .deck-row:hover .deck-play,
-  .deck-row:focus-within .deck-play {
-    opacity: 1;
-  }
-}
 /* A switch, drawn from the system's parts: a track and its dot. */
 .deck-switch {
   position: relative;
@@ -6631,7 +6590,7 @@ a.church-link:active {
 
 /* --- new slides -------------------------------------------------------- */
 .ps-countdown .dm {
-  --dm: clamp(10px, 2.4vw, 40px);
+  --dm: clamp(10px, 2.4 * var(--slide-w), 40px);
   color: var(--gold);
 }
 .ps-events {
@@ -6641,10 +6600,9 @@ a.church-link:active {
   display: grid;
   grid-template-columns: minmax(0, 15em) minmax(0, 1fr);
   align-items: baseline;
-  column-gap: 2vw;
-  padding: 2vh 0;
-  border-top: 1px solid var(--line);
-  font-size: clamp(16px, 1.8vw, 32px);
+  column-gap: 2cqw;
+  padding: 2cqh 0;
+  font-size: clamp(16px, 1.8 * var(--slide-w), 32px);
 }
 .ps-event-when {
   color: var(--gold);
@@ -6663,17 +6621,15 @@ a.church-link:active {
 }
 @media (prefers-reduced-motion: reduce) {
   .deck-switch,
-  .deck-switch > span,
-  .deck-play {
+  .deck-switch > span{
     transition: none;
   }
 }
 
-
 /* --- slides: welcome, words, announcements ---------------------------- */
 .ps-welcome {
   font-family: var(--font-display);
-  font-size: clamp(64px, 15vw, 280px);
+  font-size: clamp(64px, 15 * var(--slide-w), 280px);
   font-weight: 600;
   letter-spacing: -0.05em;
   line-height: 0.95;
@@ -6684,10 +6640,10 @@ a.church-link:active {
 }
 .ps-scripture {
   display: grid;
-  gap: 2.2vh;
+  gap: 2.2cqh;
   max-width: 34ch;
   font-family: var(--font-display);
-  font-size: clamp(26px, 3.6vw, 64px);
+  font-size: clamp(26px, 3.6 * var(--slide-w), 64px);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.22;
@@ -6703,9 +6659,9 @@ a.church-link:active {
 }
 .ps-lyrics {
   display: grid;
-  gap: 1vh;
+  gap: 1cqh;
   font-family: var(--font-display);
-  font-size: clamp(28px, 4.2vw, 76px);
+  font-size: clamp(28px, 4.2 * var(--slide-w), 76px);
   font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.18;
@@ -6715,36 +6671,42 @@ a.church-link:active {
 /* --- slides: a notice, birthdays, giving, new here --------------------- */
 .ps-notice-full {
   max-width: 46ch;
-  font-size: clamp(18px, 2.2vw, 40px);
+  font-size: clamp(18px, 2.2 * var(--slide-w), 40px);
   line-height: 1.4;
   color: var(--ink-2);
   white-space: pre-line;
 }
-.ps-names {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.4vh 3vw;
-  max-width: 80vw;
+/* One round group of faces, as a phone draws a group chat. Sizes are set
+   per person; type follows the group's own width. */
+.ps-faces {
+  position: relative;
+  container-type: inline-size;
+  width: min(64cqh, 86cqw);
+  aspect-ratio: 1;
+}
+.ps-faces > li {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--gold) 24%, var(--stage-ground));
+  animation: ps-face 0.5s var(--ease-out) backwards;
+}
+.ps-faces img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+/* Today is somebody's: a ring of dots, one step outside the photo. */
+.ps-face-today { position: absolute; inset: -5.5%; width: 111%; height: 111%; overflow: visible; }
+.ps-face-today circle { fill: none; stroke: var(--gold); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0 1; }
+.ps-face-initial {
   font-family: var(--font-display);
-  font-size: clamp(24px, 3.4vw, 60px);
+  font-size: 3em;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  line-height: 1;
   color: var(--ink);
 }
-.ps-names > li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
+@keyframes ps-face {
+  from { opacity: 0; scale: 0.6; }
 }
-/* Each name on a dot: one person, in the hue birthdays carry. */
-.ps-names > li::before {
-  content: "";
-  width: 0.32em;
-  height: 0.32em;
-  border-radius: 50%;
-  background: var(--gold);
-}
+@media (prefers-reduced-motion: reduce) { .ps-faces > li { animation: none; } }
 .ps-ways {
   display: grid;
 }
@@ -6752,10 +6714,9 @@ a.church-link:active {
   display: grid;
   grid-template-columns: minmax(0, 10em) minmax(0, 1fr);
   align-items: baseline;
-  column-gap: 2vw;
-  padding: 2.2vh 0;
-  border-top: 1px solid var(--line);
-  font-size: clamp(18px, 2.2vw, 40px);
+  column-gap: 2cqw;
+  padding: 2.2cqh 0;
+  font-size: clamp(18px, 2.2 * var(--slide-w), 40px);
 }
 .ps-way-label {
   font-size: 0.7em;
@@ -6772,98 +6733,12 @@ a.church-link:active {
   overflow-wrap: anywhere;
 }
 .ps-code-small .dm {
-  --dm: clamp(5px, 0.9vw, 16px);
+  --dm: clamp(5px, 0.9 * var(--slide-w), 16px);
 }
 
 /* --- the run of service drawer ----------------------------------------- */
-.drawer-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 150;
-  background: color-mix(in oklab, var(--ink) 22%, transparent);
-  animation: fade-in 0.2s ease;
-}
-.dark .drawer-scrim {
-  background: rgba(0, 0, 0, 0.55);
-}
 @keyframes fade-in {
   from { opacity: 0; }
-}
-.drawer {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  bottom: 0.5rem;
-  display: flex;
-  width: min(27rem, calc(100vw - 1rem));
-  flex-direction: column;
-  border: 1px solid var(--line-strong);
-  border-radius: 18px;
-  background: var(--paper);
-  outline: none;
-  animation: drawer-in 0.36s var(--ease-out);
-}
-@keyframes drawer-in {
-  from { translate: 2rem 0; opacity: 0; }
-}
-.drawer-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.125rem 1.25rem 0.875rem;
-  border-bottom: 1px solid var(--line-soft);
-}
-.drawer-close {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 10px;
-  color: var(--ink-3);
-}
-.drawer-close:hover {
-  background: var(--sunk);
-  color: var(--ink);
-}
-.drawer-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0.75rem 1.25rem 1.25rem;
-}
-.drawer-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.25rem 0 0.75rem;
-  border-bottom: 1px solid var(--line-soft);
-}
-.drawer-section {
-  margin-top: 1.25rem;
-  padding-top: 1.125rem;
-  border-top: 1px solid var(--line-soft);
-}
-.drawer-label {
-  display: flex;
-  align-items: center;
-  gap: 0.4375rem;
-  margin-bottom: 0.625rem;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink);
-}
-.drawer-note {
-  margin-top: 0.375rem;
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--ink-3);
-}
-.drawer-foot {
-  padding: 0.875rem 1.25rem 1.125rem;
-  border-top: 1px solid var(--line-soft);
 }
 .deck-input {
   display: block;
@@ -6884,116 +6759,7 @@ a.church-link:active {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent);
 }
-.drawer .deck-row .deck-play {
-  opacity: 1;
-}
 
-/* --- the phone remote ---------------------------------------------------- */
-.remote {
-  display: grid;
-  gap: 1rem;
-}
-.remote-now {
-  padding: 1.25rem;
-  border-radius: 18px;
-  background: #0a0c10;
-  color: #f0f2f6;
-}
-.remote-kicker {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
-}
-.remote-dot {
-  width: 0.55em;
-  height: 0.55em;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.3);
-}
-.remote-title {
-  margin-top: 0.625rem;
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-.remote-next {
-  margin-top: 0.5rem;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.55);
-}
-.remote-pad {
-  display: grid;
-  grid-template-columns: 1fr 2.2fr;
-  gap: 0.625rem;
-}
-.remote-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  height: 7rem;
-  border-radius: 18px;
-  font-size: 20px;
-  font-weight: 600;
-  transition: scale 0.1s var(--ease-out), opacity 0.15s ease;
-  touch-action: manipulation;
-}
-.remote-btn:active:not(:disabled) {
-  scale: 0.97;
-}
-.remote-btn:disabled {
-  opacity: 0.35;
-}
-.remote-prev {
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
-}
-.remote-go {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.remote-row {
-  display: flex;
-  gap: 0.625rem;
-}
-.remote-list {
-  display: grid;
-  border: 1px solid var(--line-soft);
-  border-radius: 14px;
-  background: var(--paper);
-  overflow: hidden;
-}
-.remote-list li + li {
-  border-top: 1px solid var(--line-soft);
-}
-.remote-list button {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  text-align: left;
-  font-size: 13.5px;
-  color: var(--ink-2);
-}
-.remote-list button span {
-  width: 1.25rem;
-  font-size: 11.5px;
-  color: var(--ink-3);
-}
-.remote-list button[aria-current] {
-  background: color-mix(in oklab, var(--accent) 10%, transparent);
-  color: var(--ink);
-  font-weight: 600;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .presenter-slide .ps > *,
@@ -7002,42 +6768,16 @@ a.church-link:active {
   .ps-options > li,
   .ps-events > li,
   .ps-option-bar,
-  .drawer,
-  .drawer-scrim,
   .presenter-dots > button::before {
     animation: none;
     transition: none;
   }
 }
 
-/* The studio stays on the operator's screen; the output contains only slides. */
-.presentation-settings { min-width: 0; }
-.presentation-settings > summary { display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:600; padding:0.5rem 0; }
-.presentation-settings-body { display:grid; gap:1.25rem; margin-top:1rem; }
-.presentation-settings legend { font-size:11px; text-transform:uppercase; letter-spacing:0.13em; color:var(--ink-3); margin-bottom:0.75rem; }
-.presentation-swatches { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:0.625rem; }
-.presentation-swatches button { text-align:left; padding:5px; border:1px solid var(--line); border-radius:12px; background:var(--paper); }
-.presentation-swatches button[aria-pressed=true] { border-color:var(--cobalt); outline:1px solid var(--cobalt); }
-.presentation-swatches strong,.presentation-swatches small { display:block; padding:0 5px; }
-.presentation-swatches strong { font-size:12px; margin-top:6px; }
-.presentation-swatches small { font-size:10px; color:var(--ink-3); margin-bottom:4px; }
-.presentation-swatch { display:grid; place-items:center; height:76px; border-radius:8px; background:var(--mist); background-size:cover; background-position:center; }
 .presentation-dot-mark { color:var(--violet); font-size:36px; }
-.presentation-options { display:flex; flex-wrap:wrap; gap:0.5rem; }
-.presentation-options button[aria-pressed=true] { color:var(--accent-ink); background:var(--accent); }
-.presentation-range { display:grid; grid-template-columns:1fr auto; gap:0.75rem; font-size:12px; }
-.presentation-range input { grid-column:1/-1; width:100%; accent-color:var(--accent); }
-.presentation-toggle { display:flex; gap:0.625rem; align-items:center; font-size:12px; }
-.presentation-settings form { display:grid; gap:0.75rem; }
-.presentation-settings form label { display:grid; gap:0.375rem; font-size:12px; }
-.presentation-preview { position:relative; isolation:isolate; aspect-ratio:16/9; display:grid; place-items:center; overflow:hidden; border-radius:12px; text-align:center; }
-.presentation-preview > div:last-child { position:relative; z-index:1; padding:1rem; }
-.presentation-preview strong { display:block; font-family:var(--font-display); font-size:clamp(24px,3vw,44px); letter-spacing:-0.035em; }
-.presentation-preview p { font-size:13px; margin-top:0.5rem; }
-.presentation-preview .eyebrow { font-size:9px; color:var(--ink-2); }
-.presenter,.presentation-preview { --stage-ground:var(--paper); --stage-ink:var(--ink); --stage-muted:var(--ink-2); background:var(--stage-ground); color:var(--stage-ink); }
-.presenter[data-mode=dark],.presentation-preview[data-mode=dark] { --stage-ground:#07080b; --stage-ink:#f2f3f7; --stage-muted:#c5c7d1; }
-.presenter[data-mode=light],.presentation-preview[data-mode=light] { --stage-ground:#f8f5ee; --stage-ink:#181b27; --stage-muted:#434755; }
+.presenter { --stage-ground:var(--paper); --stage-ink:var(--ink); --stage-muted:var(--ink-2); background:var(--stage-ground); color:var(--stage-ink); }
+.presenter[data-mode=dark] { --stage-ground:#07080b; --stage-ink:#f2f3f7; --stage-muted:#c5c7d1; }
+.presenter[data-mode=light] { --stage-ground:#f8f5ee; --stage-ink:#181b27; --stage-muted:#434755; }
 .presenter { --ink:var(--stage-ink); --ink-2:var(--stage-muted); --ink-3:var(--stage-muted); isolation:isolate; }
 /* Explicit auto tokens avoid a self-reference through the slide's local ink. */
 .presenter[data-mode=auto] { --stage-ink:#181b27; --stage-muted:#434755; }
@@ -7048,10 +6788,10 @@ a.church-link:active {
 .presentation-glass { position:absolute; right:-10%; top:-10%; height:120%; width:80%; color:var(--stage-muted); opacity:0.35; }
 .presentation-glass circle { animation:glass-breathe 8s ease-in-out infinite alternate; }
 .presenter::before { display:none; }
-.presenter-slide { max-height:85dvh; overflow:auto; scrollbar-width:none; }
+.presenter-slide { max-height:85cqh; overflow:auto; scrollbar-width:none; }
 .ps-editorial { text-align:center; max-width:1100px; margin:auto; }
-.ps-editorial h1 { font-family:var(--font-display); font-size:clamp(36px,6.5vw,116px); font-weight:600; line-height:1.05; letter-spacing:-0.045em; text-wrap:balance; overflow-wrap:anywhere; }
-.ps-editorial > p { margin:2rem auto 0; max-width:50ch; font-size:clamp(18px,2.3vw,38px); line-height:1.5; color:var(--ink-2); white-space:pre-line; }
+.ps-editorial h1 { font-family:var(--font-display); font-size:clamp(36px,6.5 * var(--slide-w),116px); font-weight:600; line-height:1.05; letter-spacing:-0.045em; text-wrap:balance; overflow-wrap:anywhere; }
+.ps-editorial > p { margin:2rem auto 0; max-width:50ch; font-size:clamp(18px,2.3 * var(--slide-w),38px); line-height:1.5; color:var(--ink-2); white-space:pre-line; }
 .presenter-slide .ps > * { animation-duration:280ms; }
 .presenter-slide .ps > *:nth-child(n+2) { animation-delay:70ms; }
 .presenter[data-blank] .presentation-backdrop { visibility:hidden; }
@@ -7059,72 +6799,31 @@ a.church-link:active {
 @keyframes glass-breathe { from { opacity:0.25; transform:translateY(0); } to { opacity:0.8; transform:translateY(-4px); } }
 [data-motion=off] .presentation-photo,[data-motion=off] .presentation-glass circle,[data-motion=off] .presenter-slide * { animation:none!important; transition:none!important; }
 @media (prefers-reduced-motion:reduce) { .presentation-photo,.presentation-glass circle,.presenter-slide * { animation:none!important; transition:none!important; } }
-.presenter .ps-welcome { font-size:clamp(48px,10vw,180px); text-wrap:balance; line-height:0.98; letter-spacing:-0.055em; }
+.presenter .ps-welcome { font-size:clamp(48px,10 * var(--slide-w),180px); text-wrap:balance; line-height:0.98; letter-spacing:-0.055em; }
 .presenter .ps-center > .ps-lede { margin:1.5rem auto 0; }
 .presentation-veil { background:radial-gradient(ellipse at center,color-mix(in oklab,var(--stage-ground) 92%,transparent),color-mix(in oklab,var(--stage-ground) 72%,transparent) 70%,color-mix(in oklab,var(--stage-ground) 52%,transparent)); }
 .presentation-dot-mark { display:grid; grid-template-columns:repeat(3,5px); gap:4px; }
 .presentation-dot-mark i { height:5px; width:5px; border-radius:50%; background:var(--violet); }
 .ps-editorial .ps-kicker { text-align:center; }
-.presentation-theme-group + .presentation-theme-group { margin-top:1rem; }
-.presentation-theme-group h3 { margin-bottom:0.5rem; font-size:12px; font-weight:600; color:var(--ink-2); }
-.presentation-swatch { height:auto; aspect-ratio:16/9; }
 /* Live service keeps its data on the page; presentation controls are an overlay. */
 .live-room-session { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; border-top:1px solid var(--line-strong); padding-top:1rem; }
 .live-room-session .live-code-wrap { margin-left:auto; }
-.slide-studio-dialog { position:fixed; inset:0; margin:auto; width:min(960px,calc(100vw - 2rem)); max-height:calc(100dvh - 2rem); padding:0; border:1px solid var(--line-strong); border-radius:18px; background:var(--paper); color:var(--ink); overflow:auto; overscroll-behavior:contain; }
-.slide-studio-dialog::backdrop { background:rgb(0 0 0 / 45%); backdrop-filter:blur(6px); }
-.slide-studio-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.25rem; background:var(--paper); border-bottom:1px solid var(--line); }
-.slide-studio-head h2 { font-size:15px; font-weight:600; }
-.slide-studio-body { padding:1rem 1.25rem; }
-@media(max-width:480px) {
-  .slide-studio-dialog { width:calc(100vw - 1rem); max-height:calc(100dvh - 1rem); border-radius:14px; }
-  .slide-studio-head,.slide-studio-body { padding:0.875rem; }
-}
 @media(min-width:760px) {
   .live-room:has(.live-room-session) > :first-child { grid-column:1; grid-row:1/span 2; }
-  .live-room:has(.live-room-session) > .live-room-tools { grid-column:2; grid-row:1; justify-content:flex-end; }
   .live-room:has(.live-room-session) > .live-room-session { grid-column:2; grid-row:2/span 2; border:0; padding:0; }
   .live-room:has(.live-room-session) > .live-room-actions { grid-column:1; grid-row:3; align-self:end; }
 }
-.slide-studio-dialog .presentation-settings > summary { display:none; }
-.slide-studio-dialog .presentation-settings-body { margin-top:0; }
-/* The studio uses the same right-hand drawer dimensions and entrance as Run of service. */
-.slide-studio-dialog {
-  inset:0.5rem 0.5rem 0.5rem auto;
-  margin:0;
-  width:min(27rem,calc(100vw - 1rem));
-  height:calc(100dvh - 1rem);
-  max-height:calc(100dvh - 1rem);
-  border-radius:18px;
-  animation:drawer-in 0.36s var(--ease-out);
-}
-.slide-studio-head { padding:1.125rem 1.25rem 0.875rem; }
 .live-session-switcher { display:flex; flex-wrap:wrap; gap:0.375rem; margin-top:0.875rem; }
 .live-session-switcher a { padding:0.375rem 0.625rem; border:1px solid var(--line-strong); border-radius:8px; color:var(--ink-2); font-size:12px; }
 .live-session-switcher a[aria-current] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
-@media(prefers-reduced-motion:reduce) { .slide-studio-dialog { animation:none; } }
 /* The projected room shares the live board's fan/row seating and arrival order. */
 .theatre-presentation .theatre-hall { width:100%; margin-inline:auto; }
-.theatre-presentation .theatre-count .figure { font-size:clamp(36px,7vw,112px); font-weight:600; letter-spacing:-0.055em; line-height:1; }
-.theatre-presentation .theatre-of { font-size:clamp(12px,1.3vw,22px); color:var(--ink-2); }
+.theatre-presentation .theatre-count .figure { font-size:clamp(36px,7 * var(--slide-w),112px); font-weight:600; letter-spacing:-0.055em; line-height:1; }
+.theatre-presentation .theatre-of { font-size:clamp(12px,1.3 * var(--slide-w),22px); color:var(--ink-2); }
 .theatre-presentation[data-seen] .theatre-seat { animation:projected-seat-arrive 650ms var(--ease-out) backwards; transform-box:fill-box; transform-origin:center; }
 .ps-room-scene { width:100%; }
-.ps-room-turnout { display:flex; align-items:center; justify-content:center; gap:1rem; margin:clamp(16px,3vh,40px) auto 0; color:var(--ink-2); font-size:clamp(14px,1.6vw,24px); }
-.ps-room-track { width:min(32vw,420px); height:5px; overflow:hidden; border-radius:99px; background:color-mix(in oklab,var(--ink) 12%,transparent); }
-.ps-room-track > span { display:block; height:100%; border-radius:inherit; background:var(--gold); transition:width 500ms var(--ease-out); }
 @keyframes projected-seat-arrive { from { opacity:0.3; transform:scale(0.75); } 65% { opacity:1; transform:scale(1.25); } to { transform:scale(1); } }
-@media(prefers-reduced-motion:reduce) { .theatre-presentation[data-seen] .theatre-seat { animation:none; } .ps-room-track > span { transition:none; } }
-/* Secondary presentation tools stay folded away until needed. */
-.remote-screen-picker { margin-top:0.875rem; padding-top:0.75rem; border-top:1px solid rgb(255 255 255 / 12%); font-size:12px; }
-.remote-screen-picker summary { cursor:pointer; color:inherit; opacity:0.8; }
-.remote-screen-options { display:grid; gap:0.5rem; margin-top:0.75rem; }
-.remote-screen-options .btn { color:inherit; background:rgb(255 255 255 / 6%); border-color:rgb(255 255 255 / 15%); justify-content:flex-start; }
-.remote-screen-options button[aria-pressed=true] { border-color:var(--gold); }
-.remote-screen-options form { display:grid; gap:0.5rem; }
-.remote-screen-options label { display:grid; gap:0.375rem; }
-.remote-screen-options .deck-input { color:inherit; background:rgb(255 255 255 / 6%); }
-.deck-reorder { display:flex; flex-direction:column; }
-.deck-reorder .deck-play { width:24px; height:20px; }
+@media(prefers-reduced-motion:reduce) { .theatre-presentation[data-seen] .theatre-seat { animation:none; } }
 
 /* --- the Live service button, in the top bar --------------------------- */
 .live-link {
@@ -7502,7 +7201,7 @@ a.church-link:active {
     text-align: center;
   }
 }
-body:has(.presenter) .consent {
+body:has(.presenter, .sd) .consent {
   display: none;
 }
 
@@ -7716,123 +7415,9 @@ body:has(.presenter) .consent {
   display: none;
 }
 
-/* --- the remote, at every width ------------------------------------------
-   One column on a phone: what is on the screen, the pad, then the slides
-   folded. From about a tablet's width (measured on the remote's own box,
-   so the side drawer, the tablet sheet and the remote page agree) the
-   slide list stands beside the controls; in a sheet wide enough, the
-   studio is a third column. */
-.remote-host,
-.slide-studio-body {
-  container-type: inline-size;
-}
-.remote {
-  display: grid;
-  gap: 1rem;
-  align-items: start;
-}
-.remote-main {
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
-}
-.remote-error {
-  padding: 0.625rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: var(--ruby);
-  font-size: 12px;
-}
-.remote-slides {
-  min-width: 0;
-  font-size: 12px;
-  color: var(--ink-2);
-}
-.remote-slides > summary {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0;
-  cursor: pointer;
-  font-weight: 600;
-}
-.remote-slides > summary span {
-  font-weight: 400;
-  color: var(--ink-3);
-}
-.remote-undo {
-  justify-self: start;
-}
-.drawer-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-}
 .ps-cite {
   margin-left: 0.5em;
   opacity: 0.7;
-}
-@container (min-width: 620px) {
-  .remote {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .remote > * {
-    grid-column: 1 / -1;
-  }
-  .remote > .remote-main {
-    grid-column: 1;
-  }
-  .remote > .remote-slides {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .remote-slides > summary {
-    pointer-events: none;
-    padding-top: 0;
-  }
-  .remote-slides > summary::-webkit-details-marker {
-    display: none;
-  }
-  .remote-slides .remote-list {
-    max-height: min(64dvh, 36rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  /* Nothing presenting: no list, so the studio takes the second column. */
-  .remote:not(:has(.remote-slides)) > .presentation-settings {
-    grid-column: 2;
-    grid-row: 1;
-  }
-}
-@container (min-width: 1080px) {
-  .slide-studio-body > .remote {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.9fr) minmax(0, 1.2fr);
-  }
-  .slide-studio-body > .remote > .presentation-settings {
-    grid-column: 3;
-    grid-row: 1 / span 3;
-  }
-  .slide-studio-body > .remote:not(:has(.remote-slides)) > .presentation-settings {
-    grid-column: 2 / -1;
-  }
-}
-/* The studio drawer is wide enough on a desktop for the list beside the
-   controls; on a tablet it is the whole screen, because there the remote
-   is the only way to drive the slides and a 27rem drawer was most of a
-   screen anyway. */
-@media (min-width: 900px) {
-  .slide-studio-dialog {
-    width: min(48rem, calc(100vw - 1rem));
-  }
-}
-@media (pointer: coarse) and (min-width: 768px) {
-  .slide-studio-dialog {
-    inset: 0.75rem;
-    width: auto;
-    height: auto;
-    max-width: none;
-    max-height: none;
-  }
 }
 
 /* The screen at the front (`landing/run-of-service.tsx`): the slide on a
@@ -7910,6 +7495,19 @@ body:has(.presenter) .consent {
   font-size: max(11px, 2.3cqw);
   line-height: 1.45;
   color: rgba(255, 255, 255, 0.72);
+}
+/* The birthdays group, in miniature. */
+.svc-faces { position: relative; width: 34cqw; height: 34cqw; margin-top: 2cqw; }
+.svc-faces > i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--gold) 30%, #14161d);
+  font-size: 2.1cqw;
+  font-style: normal;
+  font-weight: 600;
+  color: #f2f3f7;
 }
 .svc-small {
   font-size: max(10px, 1.7cqw);
@@ -8227,7 +7825,10 @@ body:has(.presenter) .consent {
 /* ---------------------------------------------------------------
    A few answers, all in view (`Choice`)
    --------------------------------------------------------------- */
-.pick { min-width: 0; }
+/* A row of buttons has its name above it and is not a field's height, so
+   beside a field the two never line up: in a two-column form it takes the
+   whole row. `1 / -1` adds no column where there is only one. */
+.pick { grid-column: 1 / -1; min-width: 0; }
 .pick-label { margin-bottom: 0.35rem; font-size: 12px; font-weight: 600; color: var(--ink-2); }
 .pick-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .pick-item { position: relative; flex: 1 1 auto; cursor: pointer; }
@@ -8242,7 +7843,7 @@ body:has(.presenter) .consent {
   display: grid;
   place-items: center;
   height: 100%;
-  min-height: 2.4rem;
+  min-height: 2.75rem;
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 0.35rem 0.75rem;
@@ -8260,7 +7861,6 @@ body:has(.presenter) .consent {
   font-weight: 600;
 }
 .pick-item input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (pointer: coarse) { .pick-item span { min-height: 2.75rem; } }
 
 /* A shortcut under a field: fills it in one press. */
 .quick {
@@ -8297,3 +7897,349 @@ body:has(.presenter) .consent {
   box-shadow: 0 0 0 2px var(--violet);
   cursor: grab;
 }
+
+/* --- the screen at the front: read from the back of a room ------------- */
+.presenter .ps-kicker { font-size:clamp(18px,1.8 * var(--slide-w),34px); }
+.presenter .ps-lede { font-size:clamp(20px,2.3 * var(--slide-w),42px); }
+.presenter .ps-foot { font-size:clamp(20px,1.9 * var(--slide-w),36px); }
+.presenter .ps-events > li { font-size:clamp(20px,2.1 * var(--slide-w),40px); }
+.presenter .ps-event-where { font-size:0.8em; }
+.presenter .theatre-presentation .theatre-of { font-size:clamp(20px,1.9 * var(--slide-w),34px); }
+/* A notice is a headline and a few lines; the rest is in the app. */
+.presenter .ps-notice-full { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
+/* Room for descenders: the display sizes are set tighter than their glyphs. */
+.presenter .presenter-slide { padding-block:24px; }
+
+/* --- the control deck (`control-deck.tsx`) -------------------------------
+   One page for running the screen. A phone is one column: the monitor, one
+   section at a time, and the keys that move the slides within the thumb's
+   reach above the tab bar. A tablet stands the run beside them. A wide
+   window is a desk: the run, the monitor, the tools, each scrolling on its
+   own so the keys never leave the screen. */
+.cd {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+}
+.cd-bar { display: flex; align-items: center; gap: 0.5rem; }
+.cd-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; color: var(--ink); }
+.cd-status { display: flex; align-items: center; gap: 0.4375rem; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.cd-dot { width: 0.5rem; height: 0.5rem; flex-shrink: 0; border-radius: 99px; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.cd-dot[data-on] { background: var(--emerald); box-shadow: none; }
+.cd-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: 10px;
+  color: var(--ink-2);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.cd-icon:hover:not(:disabled) { background: var(--sunk); color: var(--ink); }
+.cd-icon:disabled { opacity: 0.3; }
+.cd-error { font-size: 12.5px; color: var(--ruby); }
+.cd-quiet { font-size: 12px; color: var(--ink-3); }
+
+.cd-stage { display: grid; gap: 0.625rem; }
+/* A slide as the wall draws it, laid out at 1280 by 720 and scaled to fit. */
+.cd-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--sunk); }
+.cd-frame > iframe { position: absolute; top: 50%; left: 50%; max-width: none; border: 0; transform: translate(-50%, -50%) scale(var(--fit, 0.25)); pointer-events: none; }
+.cd-monitor { display: grid; place-items: center; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 16px; background: var(--sunk); }
+.cd-monitor[data-live] { border-color: var(--ruby); }
+.cd-after { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.5rem; }
+.cd-next { display: flex; flex: 1; min-width: 0; align-items: center; gap: 0.75rem; }
+.cd-next > .cd-frame { width: 6.25rem; flex-shrink: 0; border-radius: 8px; outline: 1px solid var(--line); }
+.cd-next[data-cued] > .cd-frame { outline: 2px solid var(--accent); }
+.cd-next > p { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; color: var(--ink); }
+.cd-next > p > span { display: block; font-size: 11.5px; font-weight: 400; color: var(--ink-3); }
+.cd-clocks { display: flex; flex-shrink: 0; align-items: center; gap: 0.625rem; }
+.cd-clock { font-size: 15px; color: var(--ink-2); }
+.cd-talk { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--ink); }
+.cd-talk[data-over], .sd-talk[data-over] { color: var(--ruby); }
+.cd-note { padding: 0.625rem 0.875rem; border-left: 2px solid var(--gold); font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; color: var(--ink); }
+
+/* One highlight that travels to the chosen item (`ui/segment.tsx`). */
+.slides-to { position: relative; }
+.slides-to::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--mw);
+  height: var(--mh);
+  border-radius: 9px;
+  background: var(--paper);
+  translate: var(--mx) var(--my);
+  opacity: 0;
+  pointer-events: none;
+}
+.slides-to > * { position: relative; }
+.slides-to[data-marked]::before { opacity: 1; }
+.slides-to[data-slides]::before { transition: translate 0.36s var(--ease-drawer), width 0.36s var(--ease-drawer), height 0.36s var(--ease-drawer), opacity 0.15s ease; }
+.cd-panel[data-from] { animation: cd-in-right 0.32s var(--ease-drawer); }
+.cd-panel[data-from="left"] { animation-name: cd-in-left; }
+@keyframes cd-in-right { from { opacity: 0; translate: 1.75rem 0; } }
+@keyframes cd-in-left { from { opacity: 0; translate: -1.75rem 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .slides-to[data-slides]::before { transition: none; }
+  .cd-panel[data-from] { animation: none; }
+}
+
+.cd-pad { display: flex; gap: 0.5rem; }
+.cd-key {
+  display: flex;
+  flex: 1;
+  min-height: 3.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  touch-action: manipulation;
+  transition: scale 0.1s var(--ease-out), opacity 0.15s ease;
+}
+.cd-key:active:not(:disabled) { scale: 0.97; }
+.cd-key:disabled { opacity: 0.4; }
+.cd-key[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.cd-key-go { flex: 2; border-color: transparent; background: var(--accent); color: var(--accent-ink); font-size: 16px; }
+
+.cd-tabs,
+.cd-segment { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--sunk); }
+.cd-tabs > button,
+.cd-segment > * {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.cd-tabs > button,
+.cd-segment > button { transition: color 0.2s ease; }
+.cd-tabs > button[aria-pressed="true"],
+.cd-segment > button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+.cd-segment-tight > * { padding: 0 0.25rem; }
+.cd-segment > button:disabled { opacity: 0.35; }
+/* A panel sliding in must not make the page scroll sideways. */
+.cd-side { min-width: 0; overflow-x: clip; overflow-clip-margin: 4px; }
+.cd-panel { margin-top: 0.875rem; }
+.cd-form { display: grid; gap: 0.75rem; }
+.cd-field { display: grid; gap: 0.375rem; font-size: 12px; color: var(--ink-2); }
+.cd-form .deck-input { width: 100%; }
+.cd-line { display: flex; min-height: 2.5rem; align-items: center; justify-content: space-between; gap: 1rem; font-size: 12.5px; color: var(--ink-2); }
+.cd-swatches { padding: 4px; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: 0.625rem; }
+.cd-swatches button { display: grid; gap: 0.3125rem; font-size: 11.5px; text-align: left; color: var(--ink-2); }
+.cd-swatch { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 9px; background: var(--sunk) center / cover; outline: 1px solid var(--line); }
+.cd-swatches button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+.cd-swatches button[aria-pressed="true"] .cd-swatch { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cd-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.75rem 0.625rem; }
+.cd-shelf > li { display: grid; gap: 0.25rem; }
+.cd-tools { gap: 1.5rem; }
+.cd-tools h3 { font-size: 13px; font-weight: 600; color: var(--ink); }
+/* The screen's shape, drawn as the shape. */
+.cd-shapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.375rem; }
+.cd-shapes > button { display: grid; justify-items: center; gap: 0.25rem; padding: 0.5rem 0 0.375rem; border: 1px solid var(--line); border-radius: 10px; font-size: 11.5px; color: var(--ink-2); transition: border-color 0.15s ease, color 0.15s ease; }
+.cd-shapes > button > span { display: grid; place-items: center; height: 1.25rem; }
+.cd-shapes i { height: 1.125rem; border: 1.5px solid currentColor; border-radius: 3px; }
+.cd-shapes i[data-auto] { border-style: dashed; }
+.cd-shapes > button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); }
+.cd-shapes > button[aria-pressed="true"] i { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 18%, transparent); }
+.cd-credit { justify-self: start; font-size: 11px; color: var(--ink-3); text-decoration: underline; }
+
+.cd-slides { min-width: 0; }
+.cd-slides-head { display: flex; min-height: 2.25rem; align-items: center; justify-content: space-between; margin-bottom: 0.375rem; }
+.cd-slides-head h2 { font-size: 13px; font-weight: 600; color: var(--ink); }
+.cd-slides-head h2 span { margin-left: 0.25rem; font-weight: 400; color: var(--ink-3); }
+.cd-list { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2px; }
+.cd-list > li { position: static; display: flex; align-items: center; gap: 0.125rem; min-width: 0; }
+.cd-list::before { border-radius: 12px; background: color-mix(in oklab, var(--accent) 12%, transparent); }
+/* While a slide is held the highlight goes with its row, not beside it. */
+.cd-list[data-dragging]::before { opacity: 0; transition: none; }
+.cd-list[data-dragging] .cd-slide[aria-current] { background: color-mix(in oklab, var(--accent) 12%, transparent); }
+.cd-list[data-dragging] { user-select: none; }
+.cd-list[data-dragging] > li:not([data-held]) { transition: translate 0.22s var(--ease-drawer); }
+.cd-list > li[data-held] { position: relative; z-index: 2; border-radius: 12px; background: var(--paper); outline: 1px solid var(--line-strong); }
+.cd-grip { display: grid; place-items: center; width: 1.75rem; height: 3rem; flex-shrink: 0; border-radius: 8px; color: var(--ink-3); cursor: grab; touch-action: none; }
+.cd-list[data-dragging] .cd-grip { cursor: grabbing; }
+.cd-list > li[data-off] .cd-slide { opacity: 0.45; }
+.cd-slide { display: flex; flex: 1; min-width: 0; min-height: 3.25rem; align-items: center; gap: 0.75rem; padding: 0.375rem 0.625rem; border-radius: 12px; text-align: left; }
+.cd-slide { position: static; }
+.cd-slide[data-cued] { outline: 1.5px solid var(--accent); outline-offset: -1.5px; }
+.cd-slide[data-cued] .cd-n { font-weight: 600; color: var(--cobalt); }
+.cd-n { font-size: 11.5px; color: var(--ink-3); }
+.cd-row-tools { display: flex; flex-shrink: 0; align-items: center; }
+.cd-row-tools .deck-switch { margin-left: 0.5rem; }
+@media (hover: hover) and (pointer: fine) {
+  .cd-slide:hover:not(:disabled):not([aria-current]) { background: var(--sunk); }
+}
+
+.cd-picker { position: relative; min-width: 0; }
+.cd-picker > summary { max-width: 9rem; list-style: none; cursor: pointer; }
+.cd-picker > summary::-webkit-details-marker { display: none; }
+.cd-picker-card {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.375rem);
+  right: 0;
+  display: grid;
+  width: min(19rem, calc(100vw - 2rem));
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.cd-choice { display: flex; min-height: 2.75rem; min-width: 0; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0 0.75rem; border: 1px solid var(--line); border-radius: 10px; font-size: 12.5px; }
+.cd-choice[aria-pressed="true"] { border-color: var(--accent); }
+.cd-choice > span:last-child { flex-shrink: 0; font-size: 11.5px; }
+
+@media (max-width: 767px) {
+  .cd-pad {
+    order: 9;
+    position: sticky;
+    z-index: 20;
+    bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    margin-inline: -0.25rem;
+    padding: 0.625rem 0.25rem;
+    background: var(--mist);
+  }
+  /* The status line already says a screen is connected; the name is inside. */
+  .cd-picker > summary > .truncate { display: none; }
+  .cd:not([data-tab="slides"]) .cd-slides { display: none; }
+  .cd-row-tools .cd-icon { width: 1.75rem; }
+  /* A thumb scrolls this list all day: it only moves slides in Edit. */
+  .cd-list:not([data-editing]) .cd-grip { display: none; }
+  .cd[data-tab="slides"] .cd-slides { animation: cd-in-left 0.32s var(--ease-drawer); }
+}
+@media (min-width: 768px) {
+  .cd {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 1.25rem;
+    align-items: start;
+  }
+  .cd-bar, .cd-error { grid-column: 1 / -1; }
+  .cd-bar { grid-row: 1; }
+  .cd-error { grid-row: 2; }
+  .cd-stage { grid-area: 3 / 1; }
+  .cd-pad { grid-area: 4 / 1; }
+  .cd-side { grid-area: 5 / 1; }
+  .cd-slides { grid-area: 3 / 2 / 6 / 3; }
+  .cd-tabs > button[data-tab="slides"] { display: none; }
+  .cd-key { min-height: 4.5rem; }
+  .cd-list, .cd-side { scrollbar-width: thin; }
+  .cd-list { max-height: calc(100dvh - 11.5rem); overflow: hidden auto; overscroll-behavior: contain; }
+}
+@media (min-width: 1200px) {
+  .cd {
+    grid-template-columns: minmax(15rem, 0.85fr) minmax(0, 1.6fr) minmax(18rem, 0.95fr);
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .cd-slides { grid-area: 3 / 1 / 5 / 2; }
+  .cd-stage { grid-area: 3 / 2; }
+  .cd-pad { grid-area: 4 / 2; }
+  .cd-side { grid-area: 3 / 3 / 5 / 4; max-height: calc(100dvh - 9rem); overflow: hidden auto; overscroll-behavior: contain; padding: 0 3px 3px; }
+}
+
+/* --- a picture, a video and a message on the wall ------------------------ */
+.presenter .presenter-slide[data-media] { display: grid; place-items: center; width: 100%; max-width: none; height: 100%; max-height: none; padding: 0; }
+.ps-media { width: 100%; height: 100%; max-height: 90cqh; border: 0; object-fit: contain; }
+.ps-play { display: grid; place-items: center; width: 14cqh; height: 14cqh; border-radius: 50%; border: 2px solid var(--violet); color: var(--violet); }
+.ps-play svg { width: 5cqh; height: 5cqh; }
+
+/* Words over the slide: one pane of glass, opening from a ringed dot behind
+   a soft edge while the words come into focus. Everything overlaps on one
+   long curve, so it reads as a single movement. */
+@property --lt-open { syntax: "<percentage>"; inherits: false; initial-value: 140%; }
+.lt {
+  --glide: cubic-bezier(0.16, 1, 0.3, 1);
+  position: absolute;
+  z-index: 3;
+  bottom: 8cqh;
+  left: 5cqw;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(14px, 1.5 * var(--slide-w), 30px);
+  max-width: 78cqw;
+  padding: clamp(12px, 1.35 * var(--slide-w), 27px) clamp(22px, 2.6 * var(--slide-w), 52px) clamp(12px, 1.35 * var(--slide-w), 27px) clamp(18px, 1.9 * var(--slide-w), 38px);
+  border: 1px solid color-mix(in oklab, var(--stage-ink) 14%, transparent);
+  border-radius: clamp(14px, 1.5 * var(--slide-w), 30px);
+  background: color-mix(in oklab, color-mix(in oklab, var(--stage-ink) 9%, var(--stage-ground)) 80%, transparent);
+  backdrop-filter: blur(28px) saturate(1.5);
+  mask-image: linear-gradient(100deg, #000 calc(var(--lt-open) - 40%), transparent var(--lt-open));
+  color: var(--stage-ink);
+  text-align: left;
+  animation: lt-in 1.3s var(--glide) backwards;
+}
+.lt-dot {
+  width: clamp(8px, 0.8 * var(--slide-w), 16px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+  outline: clamp(1px, 0.1 * var(--slide-w), 2px) solid color-mix(in oklab, var(--accent) 50%, transparent);
+  outline-offset: clamp(3px, 0.35 * var(--slide-w), 7px);
+  animation: lt-dot 1.4s var(--glide) backwards;
+}
+.lt-head {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.7 * var(--slide-w), 54px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  animation: lt-focus 1.2s var(--glide) 0.12s backwards;
+}
+.lt-under {
+  grid-column: 2;
+  margin-top: clamp(3px, 0.35 * var(--slide-w), 7px);
+  font-size: clamp(16px, 1.65 * var(--slide-w), 32px);
+  line-height: 1.3;
+  color: var(--stage-muted);
+  text-wrap: pretty;
+  animation: lt-focus 1.2s var(--glide) 0.22s backwards;
+}
+.lt[data-leaving] { animation: lt-out 0.5s cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes lt-in { from { --lt-open: 0%; opacity: 0; translate: -1.6cqw 0; } }
+@keyframes lt-dot { from { scale: 0.2; opacity: 0; outline-offset: clamp(14px, 1.8 * var(--slide-w), 36px); outline-color: transparent; } }
+@keyframes lt-focus { from { opacity: 0; translate: calc(-1.4 * var(--slide-w)) 0; filter: blur(10px); } }
+@keyframes lt-out { to { --lt-open: 0%; opacity: 0; translate: -1cqw 0; } }
+.presenter[data-motion="off"] :is(.lt, .lt *) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .lt, .lt * { animation: none !important; } }
+
+/* --- the preacher's screen (`stage-display.tsx`) -------------------------- */
+.sd { position: fixed; inset: 0; z-index: 200; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 2vh; padding: max(3vh, env(safe-area-inset-top)) 4vw max(3vh, env(safe-area-inset-bottom)); background: #07080b; color: var(--ink); outline: none; }
+.sd-bar { display: flex; align-items: baseline; justify-content: space-between; font-family: var(--font-display); font-size: clamp(24px, 4vw, 72px); font-weight: 600; line-height: 1; color: var(--ink-2); }
+.sd-talk { color: var(--ink); }
+.sd-words { font-size: clamp(24px, calc(var(--sd-size) * 1vw), 12vh); display: grid; align-content: safe center; overflow: hidden; font-family: var(--font-display); font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; text-wrap: balance; }
+/* Held upright there is height to spare, so the words take it. */
+@media (orientation: portrait) { .sd-words { font-size: clamp(24px, calc(var(--sd-size) * 1.6vw), 12vh); } }
+.sd-kicker { margin-bottom: 0.5em; font-size: 0.4em; color: var(--ink-3); }
+.sd-wait { font-size: 0.5em; color: var(--ink-3); }
+.sd-next { display: flex; min-height: 3rem; align-items: center; gap: 0.25rem; }
+.sd-next > p { display: -webkit-box; flex: 1; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: clamp(16px, 2.2vw, 40px); line-height: 1.3; color: var(--ink-2); }
+.sd-next > p > span { margin-right: 0.6em; color: var(--ink-3); }
+.sd-next > .cd-icon { opacity: 0.6; }
+.sd-next > button { margin-left: auto; }
+
+/* --- its link for a guest (`stage-link.tsx`) ------------------------------ */
+.stage-link { width: min(22rem, calc(100vw - 2rem)); }
+.stage-link-body { display: grid; gap: 0.75rem; padding: 1rem; text-align: center; }
+.stage-link-body > header { display: flex; align-items: center; justify-content: space-between; }
+.stage-link-body h2 { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+/* Dark on white in both themes: many cameras will not read it the other way. */
+.stage-qr-box { display: grid; place-items: center; aspect-ratio: 1; padding: 0.5rem; border-radius: 12px; background: #fff; color: #0f1115; font-size: 13px; }
+.stage-qr { width: 100%; height: 100%; fill: currentColor; }
+.stage-link-actions { display: flex; gap: 0.5rem; }
+.stage-link-actions > .btn { flex: 1; }

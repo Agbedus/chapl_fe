@@ -207,20 +207,6 @@ export default async function PersonPage({
   const checkups = privileged ? (stats?.checkups ?? []) : [];
 
 
-  /*
-   * Whether level bottoms are worth having.
-   *
-   * The two columns are made to end level by giving the last panel in
-   * each `fill`, which is right when both sides have something to say.
-   * It is wrong for someone with no attendance, no department and no
-   * giving: their left column is three empty states, and stretching
-   * those to meet a tall record turns a short page into a tall void.
-   * So the stretch is switched off and the columns keep their natural
-   * heights — an uneven bottom edge beats a panel of nothing.
-   */
-  const balanced =
-    services.length > 0 || serving.length > 0 || (giving?.gifts ?? 0) > 0;
-
   const facts = [
     person.date_of_birth && {
       icon: <Cake className="h-3.5 w-3.5" />,
@@ -285,9 +271,7 @@ export default async function PersonPage({
         takes `fill` and absorbs the other's slack.
       */}
       <div
-        className={`grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px] ${
-          balanced ? "" : "lg:items-start"
-        }`}
+        className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]"
       >
         {/* ================= their life in the church ================= */}
         <div className="flex flex-col gap-3">
@@ -482,10 +466,10 @@ export default async function PersonPage({
             </Panel>
           </div>
 
-          <div className={`grid gap-3 sm:grid-cols-2 ${balanced ? "flex-1" : ""}`}>
+          <div className="grid flex-1 gap-3 sm:grid-cols-2">
             {/* What they give their time to. Off the branch/cell tree, so
                 it never appears in the placement panel beside it. */}
-            <Panel fill={balanced} title="Serving" accent="var(--teal)">
+            <Panel fill title="Serving" accent="var(--teal)">
               {serving.length > 0 ? (
                 <ul className="rows">
                   {serving.map((dept) => (
@@ -516,13 +500,13 @@ export default async function PersonPage({
 
             {giving && giving.gifts > 0 ? (
               <Panel
-                fill={balanced}
+                fill
                 title="What they give for"
                 lede={`${giving.gifts} completed gift${giving.gifts === 1 ? "" : "s"}`}
                 accent="var(--emerald)"
               >
                 <RingPanel
-                  fill={balanced}
+                  fill
                   columns={1}
                   value={money(giving.total, currency)}
                   label="all time"
@@ -547,7 +531,7 @@ export default async function PersonPage({
               </Panel>
             ) : (
               <Panel
-                fill={balanced}
+                fill
                 title="Care"
                 lede={
                   privileged
@@ -758,7 +742,7 @@ export default async function PersonPage({
           )}
 
           <Panel
-            fill={balanced}
+            fill
             title="Notes"
             lede="Visible to church administrators"
             accent="var(--violet)"

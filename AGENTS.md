@@ -859,18 +859,21 @@ sees no empty panels; the control room says so once.
 **The run of service** (`components/service-deck.tsx`) is what goes on
 the screen at the front, in order, under the control room: a welcome, a
 countdown to the start, the check-in code, the room filling, **New here?**
-(the code again and a word about cells), today's message, the readings
+(a welcome and the code), today's message, the readings
 and songs, each question asked; then **each notice on a slide of its
 own** (pinned first, six at most), **Coming up** (the next fortnight's
-events), **Birthdays this week** (first names only: no age, no surname,
-nothing a wall should not show), **Giving** (the church's own phone,
+events), **Birthdays this week** (a round group of faces from
+`lib/cluster.ts`: the nearest day in the middle and biggest, the rest on
+rings round it, a gold ring of dots on anyone whose day is today; photos
+alone, an initial where there is none or the church prefers it, and no
+names, ages or surnames written), **Giving** (the church's own phone,
 website and email), and **Go in peace** with the next service that has
 not started. **The countdown leaves the run when it reaches zero**: a
 coarse clock read through `useSyncExternalStore` (its snapshot is the
 yes/no itself, so the deck re-renders once, not every tick), and a screen
 showing it moves on to the slide after it. **Custom words go on the
-current slide** (Apply, in the studio or from either remote), kept per
-slide in `edits`; **Revert to original slide** shows only while a slide
+current slide** (**Words**, on the control deck), kept per
+slide in `edits`; **Revert to original** shows only while a slide
 has them and clears both, which puts the slide's own content back.
 Each row switches on or off and can be
 presented from; the start time is a dropdown. Those settings are kept on
@@ -883,11 +886,17 @@ Presenting is full screen in the same browser, slides sized to the
 screen: the code in the dot matrix (the dot font has the whole alphabet
 for this), seats sized to the room, the countdown painted onto a
 `DotNumeral` from a timer (minutes and seconds, or hours and minutes past
-an hour, the caption saying which). The page's live refresh re-renders it
+an hour). The page's live refresh re-renders it
 with new figures while the slide index, as state, stays put. Arrows,
 Space, Page Up/Down, Home/End and 1–9 move; B blanks; F toggles full
 screen; Escape ends. Controls fade when the mouse is still; a wake lock
-keeps the screen on. **Something new for the screen is a new kind of
+keeps the screen on. **No decoration on a slide with something to read**: the Christli
+background's dot window shows on Welcome and Go in peace only, lists are
+set apart by space rather than rules, and nothing is said twice (the room
+has its count, not also a percentage bar). **The wall carries no explanations**: a figure,
+a title, the church's own words. A notice is clamped to three lines, and
+small text is sized to be read from the back (the block at the end of
+`globals.css`). **Something new for the screen is a new kind of
 slide**: an entry in `slides` and a component at the bottom of the file.
 
 **Live without a second socket.** The bell's connection announces every
@@ -927,12 +936,19 @@ arrive. The privacy policy names OpenFreeMap. Each branch's
 lit; a lit day's times are its tooltip (hover, focus or tap), not text
 beside it. Unreadable times show as typed.
 
-## Presentation studio and audience output
+## The control deck and audience output
 
 `Present` opens `/app/live?screen=audience` in a named audience window.
 The main live-service page and `/app/live/remote` remain operator surfaces.
-The palette icon in the main header opens the studio, preview and remote
-controls as a modal overlay. The phone remote keeps its full-page controls.
+**Everything about the slides is on the control deck**
+(`components/control-deck.tsx`, at `/app/live/remote`) and nowhere else:
+moving them, the run (Edit: on or off, remove, start time), adding
+a title, reading, song, picture or video, the current slide's words, and the look. There
+used to be a run-of-service drawer and a studio overlay beside it; do not
+bring back a second place. The control room has only **Present**, which
+opens the audience window and goes to the deck, and **Control deck**.
+On a computer the deck page mounts `ServiceDeck` too, so it is a screen
+itself and can prepare a run with nothing else open.
 The first service’s code and close control are merged into the main header;
 its board renders room and polls directly, without a second service heading.
 Project or share the audience window, rather than mirroring the controller.
@@ -940,7 +956,77 @@ The output contains no settings controls; F or double-click enters full
 screen. Ending presentation keeps the output blank rather than revealing
 church administration underneath.
 
-`presentation-settings.tsx` is shared by desktop and phone. Six local landscape
+**The slides are drawn in one place** (`components/deck-slides.tsx`,
+`SlideCanvas`), and the deck's previews are the slides, not drawings of
+them: `SlideFrame` puts the same component in an empty frame with a
+1280 by 720 screen of its own (slides are sized in `vw` and `vh`), copies
+the page's styles in, and scales it. Nothing in a preview moves or can be
+pressed. A slide's content comes from this page's own data, or from the
+run for the operator's own slides (`slideFromRow`); a screen on another
+service shows those that need its data by title.
+
+**On the deck:** pressing a slide chooses it (it takes the small preview)
+and pressing it again, or Show slide, sends it to the wall. The grip drags
+a slide with a mouse or a finger; what shares a `group` (a song's verses)
+moves as one, and a phone shows grips only in Edit, where a thumb is not
+scrolling. Rows are moved on their nodes and nothing renders until the
+drop; the order is then a `draft` until the screen reports its own.
+**One highlight slides** between tabs, choices and the current row
+(`useSlidingMark` and `Segment` in `ui/segment.tsx`), and a panel comes in
+from the side its tab is on. **Tools** has the message over the slide, the
+loop, the sermon clock and saved runs; Words has the private note.
+
+**What happens on the screen besides the slide** is `now` in its report
+(`DeckNow`: message, loop, sermon clock, a video playing), always sent
+whole, because the API drops nulls and a deck merges what it hears. The
+loop plays Welcome, the countdown, notices, events and birthdays until
+somebody moves a slide, or until the countdown runs out, which lands on
+Welcome. Saved runs and the choice of initials over birthday photos are
+kept for the church on the presentation computer (`chaplRuns:<church>`),
+not per service. A saved run leaves out readings and word edits.
+
+**Pictures** are shrunk in the browser to 1920px and kept by the API
+(`/attendance/live/pictures`, sixty a church, public to whoever has the
+link, as a logo is). **Videos** are links, and load nothing until Play is
+pressed on the deck: that press is the consent the gate asks for elsewhere.
+A browser may mute a video in a window nobody has pressed.
+
+**The screen has a shape** (`aspect` in the look: Fill, 16:9, 16:10, 4:3,
+21:9, 1:1, 9:16; `SHAPES` in `lib/presentation.ts`, and the API's
+`DeckStyle`, change them together). `DeckScreen` (`deck-screen.tsx`) draws
+the picture in that shape and masks the rest in black, and the previews
+take it too. **A slide is sized by that frame, never the window**: type in
+`N * var(--slide-w)` (a hundredth of the width, held by the height on a very wide
+screen and larger on an upright one), space in `cqw` and `cqh`. A `vw` in a
+slide is a bug.
+
+**The message over a slide is a lower third** (`LowerThird`, same file): a
+headline and, after a line break, a quieter line under it, on one pane of
+glass beside a ringed dot. It opens behind a soft edge while the words come
+into focus, all on one long curve: one movement, never a sequence of parts.
+A new message waits for the last to go. Motion off and reduced motion
+simply show it. `LEAVING` matches the CSS.
+
+**The preacher's screen** (`/app/live/stage`, opened from the screen
+picker) shows the words on the wall, the ones after, the time and the
+sermon clock. It only listens (`useDeckScreens`, shared with the deck),
+and never shows the private notes.
+
+**A guest gets it by link** (`/stage/{token}`, outside `/app`): a preacher
+or singer with no account that could run the service. A leader makes it
+from the deck's screen menu, **Link for a guest**: a QR code in dots
+(`stage-link.tsx`, `uqr`), dark on white in both themes because many
+cameras cannot read it inverted. The token is the service's id signed by
+the API (`services/stage.py`); nothing is stored, and it stops with the
+service. **What a guest hears is cut on the API, not in the page**: the
+screen's report carries `stage` (the words on the wall and the ones after,
+`stageOf` in `lib/deck.ts`), and only that and the sermon clock go to
+`stage:{service}`. The run, notes and message never do. A guest cannot say
+hello, so the server asks the screens for them every eight seconds, over a
+socket of its own (`/realtime/stage`). A dropped line keeps the last words
+up. `StageView` is the one drawing both versions share.
+
+The look and words panels are in `presentation-settings.tsx`. Six local landscape
 Pexels photos (credits in `public/presentation/CREDITS.md`) and a token-coloured
 SVG dot window are selectable. Both motion-off and reduced-motion disable
 animations. The room slide reuses the live board's theatre seating without
@@ -949,8 +1035,21 @@ showing its interactive controls to the audience.
 Decks are saved on the presentation computer under `chaplDeck:<church>:<session>`.
 Slide order, readings, songs, appearance, slide-specific text and the last
 slide ID are isolated per service. An older unscoped deck becomes the initial
-template until the scoped deck is saved. Run of service has move-up/down
-controls; checkpoints use stable slide IDs rather than positions.
+template until the scoped deck is saved. Checkpoints use stable slide IDs
+rather than positions.
+
+**The screen keeps the run; the deck asks it to change.** A `screen`
+report carries `run` (every slide, those left out included, and the start
+time, and what its own slides say, within 40 KB), and `edit` sends one change back (`DeckEdit` in `lib/deck.ts`,
+`DeckRun`/`DeckEdit` on the API, which bounds them: change them together).
+`edited()` applies it. An edit never changes what is on the wall: the
+screen holds its slide by ID (`held`) until somebody moves it. Something
+added on air goes straight after the current slide; a slide the saved
+order has never heard of goes after its natural neighbour (`inOrder`),
+not to the end. A deck and a screen in the same tab (`isThisTab`) talk
+through `chapl:live` on the page, without the round trip. The run is named
+(`runId`) and sent only when it changes, or to a deck whose hello says it
+holds another (`want`).
 
 **A service's screens and remotes share the service's channel.** A deck
 with a service behind it posts through `/api/deck` to `POST
@@ -981,9 +1080,9 @@ disconnected after twelve seconds without a screen report. Multiple screens
 can be chosen from the collapsed screen picker, where the name can be edited.
 
 Resume returns to the saved slide; Start over deliberately chooses the first.
-Style edits keep a bounded ten-entry undo stack on the receiver. These messages
-are relayed without server persistence. Ending from the dedicated remote returns
-to `/app/live` after the command is accepted; the projector remains blank.
+Style and run edits share a bounded ten-entry undo stack on the receiver. These messages
+are relayed without server persistence. Ending stays
+on the control deck, ready to resume; the projector remains blank.
 Mobile starts can activate the desktop's already-open Live service page, but
 native browser fullscreen still requires a local gesture on the computer.
 
@@ -996,21 +1095,19 @@ turns quiet ("Open another") once a service is on air. No "i" and no
 line of instructions on this page: an operator in a service reads
 figures, not help.
 
-An iPad is never a screen (coarse pointer), so it is always the remote,
-and the remote is laid out by its own width (`@container`, on
-`.remote-host` and `.slide-studio-body`): one column on a phone with the
-slide list folded; from 620px the list stands open beside the pad, so
-any slide is one tap; from 1080px, in the studio sheet, the studio is a
-third column. On a touch screen of tablet size the studio opens as a
-sheet over the whole screen; with a mouse it is a 48rem drawer. The
-remote page keeps the studio folded; the sheet opens it, because there
-it is the point.
+An iPad is never a screen (coarse pointer), so it always drives another.
+The control deck is one column on a phone: the monitor, one section at a
+time (Slides, Add, Words, Look, Tools), and the keys that move the slides stuck
+above the tab bar, under the thumb. From 768px the run stands open beside
+the monitor and stops being a tab; from 1200px it is a desk of three (run,
+monitor and keys, tools), the outer two scrolling on their own. Arrows,
+Page Up/Down and B work from a keyboard.
 
 **Slides added in this pass**: the operator's own **title slides**
 (`texts` in the deck's settings; Let us pray, Worship, Offering and
 Testimonies one press each, or any heading and a line), **today's
 reading** in one press when the message has a scripture reference, the
-church's name over Welcome, where to type the code on the code slide,
+church's name over Welcome, **Check in on Christli** over the code,
 and a blessing on Go in peace (Numbers 6:24, KJV). A question closed
 with no answers leaves the run: it had nothing to show.
 
