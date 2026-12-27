@@ -24,7 +24,7 @@ export function AcceptForm({
   const [state, formAction] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} onReset={(event) => event.preventDefault()} className="space-y-4">
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="needs_account" value={needsAccount ? "1" : "0"} />
 

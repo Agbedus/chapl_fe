@@ -267,7 +267,8 @@ export default async function PersonPage({
         </Link>
         <span className="flex flex-wrap items-center gap-2">
           {canWrite(me, "checkup") && !isSelf && (
-            <CheckupEditor action={logCheckup} memberId={person.id} name={person.full_name} />
+            <CheckupEditor action={logCheckup} memberId={person.id} name={person.full_name}
+                           today={new Date().toISOString().slice(0, 10)} />
           )}
           {privileged && <PersonEditor action={savePerson} person={person} />}
         </span>

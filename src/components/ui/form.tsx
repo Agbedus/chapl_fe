@@ -2,7 +2,7 @@
 
 import { useFormStatus } from "react-dom";
 import { AlertCircle, Check, CheckCircle2, Loader2 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode, useRef } from "react";
 
 import { ComboField, SelectField } from "@/components/ui/pickers";
 
@@ -49,7 +49,7 @@ export function Field({
   error?: string;
   hint?: string;
   autoFocus?: boolean;
-  inputMode?: "text" | "numeric" | "email" | "tel";
+  inputMode?: "text" | "numeric" | "decimal" | "email" | "tel";
   /** A concrete instance, shown after the label so the shape is obvious. */
   example?: string;
   /** Sits inside the field. Names the thing without spending a line on it. */
@@ -227,6 +227,66 @@ export function Notice({
   );
 }
 
+const RECORD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
+
+/**
+ * One answer from a few, all of them in view: a row of buttons that are
+ * radio inputs underneath, so arrows, `required` and the posted value are
+ * the browser's own. One that may be left empty is cleared by pressing
+ * the chosen answer again.
+ */
+export function Choice({
+  label,
+  name,
+  options,
+  defaultValue = "",
+  required,
+  error,
+  hint,
+}: {
+  label: string;
+  name: string;
+  options: { value: string; label: string }[];
+  defaultValue?: string;
+  required?: boolean;
+  error?: string;
+  hint?: string;
+}) {
+  const chosen = useRef(defaultValue);
+  return (
+    <fieldset className="pick">
+      <legend className="pick-label">{label}</legend>
+      <div className="pick-row">
+        {options.map((option) => (
+          <label key={option.value} className="pick-item">
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              required={required}
+              defaultChecked={option.value === defaultValue}
+              onClick={(event) => {
+                if (!required && chosen.current === option.value) {
+                  event.currentTarget.checked = false;
+                  chosen.current = "";
+                } else {
+                  chosen.current = option.value;
+                }
+              }}
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </div>
+      {error ? (
+        <p className="mt-1.5 text-[12px]" style={{ color: "var(--ruby)" }}>{error}</p>
+      ) : hint ? (
+        <p className="mt-1.5 text-[12px] text-ink-3">{hint}</p>
+      ) : null}
+    </fieldset>
+  );
+}
+
 export function Select({
   label,
   name,
@@ -248,6 +308,18 @@ export function Select({
   placeholder?: string;
   icon?: ReactNode;
 }) {
+  // A handful of fixed answers is quicker pressed than opened. Records
+  // (branches, sessions) keep the list: their names run long and their
+  // number grows.
+  if (
+    options.length >= 2 && options.length <= 5 &&
+    !options.some((o) => o.value === "" || RECORD_ID.test(o.value))
+  ) {
+    return (
+      <Choice label={label} name={name} options={options} defaultValue={defaultValue}
+              required={required} error={error} hint={hint} />
+    );
+  }
   // Past about ten options a select is a scroll, not a choice: it becomes
   // the searchable combo box, with the same props and the same posted
   // value, so no form has to know which one it got.

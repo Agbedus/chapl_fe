@@ -37,6 +37,7 @@ export function useAnchoredPanel({
   scrim,
   onClosed,
   fit,
+  mayClose,
 }: {
   open: boolean;
   trigger: RefObject<HTMLElement | null>;
@@ -44,6 +45,11 @@ export function useAnchoredPanel({
   scrim: RefObject<HTMLElement | null>;
   onClosed: () => void;
   fit?: string;
+  /**
+   * Asked before closing by accident (Escape, or `close()`); answering no
+   * keeps the panel open. `close(true)` does not ask.
+   */
+  mayClose?: () => boolean;
 }) {
   const closing = useRef(false);
 
@@ -57,7 +63,10 @@ export function useAnchoredPanel({
     return () => window.removeEventListener("resize", onResize);
   }, [open, panel, trigger, fit]);
 
-  function close() {
+  function close(sure?: unknown) {
+    // Only a literal `true` skips the question: as a click handler this
+    // is handed the event, which is truthy.
+    if (sure !== true && mayClose && !mayClose()) return;
     const node = panel.current;
     if (!node || closing.current) return onClosed();
     closing.current = true;

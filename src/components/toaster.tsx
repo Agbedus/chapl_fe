@@ -72,7 +72,7 @@ export function Toaster() {
   return (
     <div
       // Above the phone's tab bar; bottom-right on a desk.
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60]
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[125]
                  flex flex-col items-center gap-2 px-4 md:inset-x-auto md:bottom-6 md:right-6 md:items-end"
       aria-live="polite"
       role="status"

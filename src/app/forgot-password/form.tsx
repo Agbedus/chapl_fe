@@ -25,7 +25,7 @@ export function ForgotForm({
   }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} onReset={(event) => event.preventDefault()} className="space-y-4">
       {state.error && <Notice kind="error">{state.error}</Notice>}
       <Field label="Email" name="email" type="email" required autoComplete="email" autoFocus />
       <Submit>Send reset link</Submit>

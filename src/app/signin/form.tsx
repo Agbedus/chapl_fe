@@ -16,7 +16,7 @@ export function SignInForm({
   const [state, formAction] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} onReset={(event) => event.preventDefault()} className="space-y-4">
       <input type="hidden" name="next" value={next} />
       {state.error && <Notice kind="error">{state.error}</Notice>}
 

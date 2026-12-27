@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { saveHousehold } from "@/app/actions/manage";
+import { LiveSearch } from "@/components/ui/live-search";
 import { HouseholdEditor } from "@/components/editors";
 import { Empty, Page, PageHead, Panel, StatCard } from "@/components/panels";
 import { Notice } from "@/components/ui/form";
@@ -65,7 +66,7 @@ export default async function HouseholdsPage({
         title="Every household"
         accent="var(--cobalt)"
         aside={
-          <form className="flex items-center gap-2" action="/app/households">
+          <LiveSearch className="flex items-center gap-2" action="/app/households">
             <input
               name="q"
               defaultValue={q}
@@ -73,7 +74,7 @@ export default async function HouseholdsPage({
               className="h-8 rounded-xl border border-line bg-paper px-3 text-[12px] text-ink placeholder:text-ink-3"
               aria-label="Search households"
             />
-          </form>
+          </LiveSearch>
         }
       >
         {items.length === 0 ? (

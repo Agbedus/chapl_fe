@@ -5,7 +5,8 @@ import { useActionState } from "react";
 
 import type { FormState } from "@/app/actions/auth";
 import { useResultToast } from "@/components/toaster";
-import { Field, Notice, Select, Submit } from "@/components/ui/form";
+import { Field, Notice, Submit } from "@/components/ui/form";
+import { SelectField } from "@/components/ui/pickers";
 
 type Action = (prev: FormState, data: FormData) => Promise<FormState>;
 
@@ -31,7 +32,9 @@ export function PlatformGrantForm({ action }: { action: Action }) {
         autoComplete="off"
         error={state.fieldErrors?.email}
       />
-      <Select
+      {/* A menu, not the row of buttons a short list usually gets: this
+          sits in a line of fields and has to stay one field tall. */}
+      <SelectField
         label="Role"
         name="role"
         required

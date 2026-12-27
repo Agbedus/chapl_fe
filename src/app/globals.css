@@ -1068,6 +1068,8 @@ form.modal-panel {
 .modal-foot {
   flex-shrink: 0;
   display: flex;
+  /* A second save button does not fit beside the rest on a phone. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   padding: 1rem 2rem 1.5rem;
@@ -8221,3 +8223,77 @@ body:has(.presenter) .consent {
 .cal-plus { color: var(--ink-3); opacity: 0; transition: opacity 0.15s; }
 .cal-day:hover .cal-plus,
 .cal-day button:focus-visible .cal-plus { opacity: 1; }
+
+/* ---------------------------------------------------------------
+   A few answers, all in view (`Choice`)
+   --------------------------------------------------------------- */
+.pick { min-width: 0; }
+.pick-label { margin-bottom: 0.35rem; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.pick-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.pick-item { position: relative; flex: 1 1 auto; cursor: pointer; }
+.pick-item input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pick-item span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 2.4rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.35rem 0.75rem;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-2);
+  pointer-events: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.pick-item:hover span { border-color: var(--line-strong); color: var(--ink); }
+.pick-item input:checked + span {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}
+.pick-item input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (pointer: coarse) { .pick-item span { min-height: 2.75rem; } }
+
+/* A shortcut under a field: fills it in one press. */
+.quick {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.25rem 0.65rem;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.quick:hover { border-color: var(--line-strong); color: var(--ink); }
+.quick[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.quick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (pointer: coarse) { .quick { min-height: 2.5rem; } }
+
+/* Placing something on the map (`PlaceField`). Two classes deep on the
+   canvas: MapLibre's own sheet would collapse it otherwise. */
+.place-map {
+  position: relative;
+  height: 15rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sunk);
+}
+.place-map .place-canvas { position: absolute; inset: 0; cursor: crosshair; }
+.place-off { display: grid; place-items: center; }
+.place-off-note { padding: 1rem; font-size: 12px; color: var(--ink-3); }
+.place-pin {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 3px solid var(--paper);
+  background: var(--violet);
+  box-shadow: 0 0 0 2px var(--violet);
+  cursor: grab;
+}

@@ -33,6 +33,7 @@ export function OtpInput({
   invalid,
   readOnly,
   autoFocus,
+  letters = false,
 }: {
   digits: string[];
   onChange: (next: string[]) => void;
@@ -43,9 +44,13 @@ export function OtpInput({
   /** While a code is being checked: no edits, but focus is kept. */
   readOnly?: boolean;
   autoFocus?: boolean;
+  /** The code is letters and digits (a church's), shown in capitals. */
+  letters?: boolean;
 }) {
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const length = digits.length;
+  const clean = (text: string) =>
+    letters ? text.toUpperCase().replace(/[^A-Z0-9]/g, "") : text.replace(/\D/g, "");
 
   const focus = (index: number) => {
     const box = boxes.current[Math.max(0, Math.min(length - 1, index))];
@@ -55,7 +60,7 @@ export function OtpInput({
 
   /** Lay `incoming` into the boxes starting at `from`; returns where focus should land. */
   const place = (from: number, incoming: string) => {
-    const chars = incoming.replace(/\D/g, "").slice(0, length - from).split("");
+    const chars = clean(incoming).slice(0, length - from).split("");
     if (chars.length === 0) return;
     const next = [...digits];
     chars.forEach((c, i) => {
@@ -78,22 +83,22 @@ export function OtpInput({
           // Not `type="number"`: it accepts "e", scrolls on the wheel and
           // strips a leading zero. A code is text that happens to be digits.
           type="text"
-          inputMode="numeric"
-          pattern="[0-9]*"
+          inputMode={letters ? "text" : "numeric"}
+          pattern={letters ? undefined : "[0-9]*"}
           // Only the first box offers the OS autofill; the rest would each
           // ask for it and the suggestion would fight itself.
-          autoComplete={index === 0 ? "one-time-code" : "off"}
+          autoComplete={index === 0 && !letters ? "one-time-code" : "off"}
           autoFocus={autoFocus && index === 0}
-          autoCapitalize="off"
+          autoCapitalize={letters ? "characters" : "off"}
           autoCorrect="off"
           spellCheck={false}
           readOnly={readOnly}
-          aria-label={`${label}, digit ${index + 1} of ${length}`}
+          aria-label={`${label}, ${letters ? "character" : "digit"} ${index + 1} of ${length}`}
           aria-invalid={invalid || undefined}
           onFocus={(e) => e.currentTarget.select()}
           onChange={(e) => {
             if (readOnly) return;
-            const typed = e.target.value.replace(/\D/g, "");
+            const typed = clean(e.target.value);
             if (!typed) {
               // The box was emptied by hand.
               const next = [...digits];

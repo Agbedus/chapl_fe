@@ -21,8 +21,8 @@
 
 import {
   AlertTriangle, AtSign, Briefcase, Building2, CalendarDays, Check, ChevronLeft,
-  ChevronRight, Clock, Compass, Copy, Hash, Heart, Image as ImageIcon, KeyRound,
-  Landmark, Layers, Link2, MapPin, Megaphone, Navigation, Pencil, Phone, Pin,
+  ChevronRight, Clock, Compass, Copy, Hash, Heart, Image as KeyRound,
+  Landmark, Layers, Link2, MapPin, Megaphone, Pencil, Phone, Pin,
   Plus, ShieldCheck, UserPlus, Tag, Target, ToggleLeft, User, Users, Wallet, X,
 } from "lucide-react";
 import { Fragment, useActionState, useEffect, useEffectEvent, useRef, useState } from "react";
@@ -35,9 +35,16 @@ import { PasswordField } from "@/components/ui/password";
 import { toast } from "@/components/toaster";
 import { useAnchoredPanel } from "@/components/ui/anchored";
 import { ConfirmDialog } from "@/components/ui/confirm";
-import { MeetingTimes } from "@/components/ui/meeting-times";
+import { EventWhen } from "@/components/ui/event-when";
+import { AnswerRows } from "@/components/ui/answer-rows";
+import { DayField, MeetingTimes } from "@/components/ui/meeting-times";
+import { OtpInput } from "@/components/ui/otp";
+import { ImageField } from "@/components/ui/image-field";
+import { PlaceField } from "@/components/ui/place-field";
+import { CurrencyField, TimezoneField } from "@/components/ui/zone-fields";
+import type { Spot } from "@/lib/place";
 import {
-  ComboField, DateField, DateTimeField, TimeField,
+  ComboField, DateField, TimeField,
 } from "@/components/ui/pickers";
 import type {
   Branch, Cell, Church, ChurchEvent, Membership, Person, Role, ScopeType,
@@ -162,6 +169,7 @@ function Editor({
   closeOnSuccess = true,
   danger = false,
   onClosed,
+  again,
 }: {
   label: string;
   submit: string;
@@ -184,12 +192,29 @@ function Editor({
    * has closed so the opener can let go of it.
    */
   onClosed?: () => void;
+  /**
+   * For things entered one after another: a second button, with these
+   * words, saves and hands back an empty form.
+   */
+  again?: string;
 }) {
   const controlled = onClosed !== undefined;
   const [open, setOpen] = useState(controlled);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLFormElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
+
+  /*
+   * Closing by accident should not cost anybody their typing. What the
+   * form would post is noted when it opens; if it would post something
+   * else by the time it is dismissed, we ask first.
+   */
+  const opened = useRef("");
+  const [asking, setAsking] = useState(false);
+  // "Save and add another": the next success empties the form instead of
+  // closing it. `round` remounts the fields to empty them.
+  const [more, setMore] = useState(false);
+  const [round, setRound] = useState(0);
 
   // Opens from its button and closes back into it — see `useAnchoredPanel`.
   const { close } = useAnchoredPanel({
@@ -199,11 +224,17 @@ function Editor({
     scrim: scrimRef,
     onClosed: () => {
       setOpen(false);
+      setAsking(false);
       onClosed?.();
+    },
+    mayClose: () => {
+      if (written(panelRef.current) === opened.current) return true;
+      setAsking(true);
+      return false;
     },
   });
   // The close-after-save timer calls the latest `close` without re-subscribing.
-  const dismiss = useEffectEvent(() => close());
+  const dismiss = useEffectEvent(() => close(true));
   const [step, setStep] = useState(0);
   // The furthest step reached, so the rail can be used to go back
   // without letting it skip a step that has not been filled in.
@@ -219,7 +250,23 @@ function Editor({
 
   // A link is the payload, not a receipt — an invitation stays open so it
   // can be copied.
-  const settled = Boolean(closeOnSuccess && state.message && !state.link);
+  const settled = Boolean(closeOnSuccess && state.message && !state.link && !more);
+
+  useEffect(() => {
+    if (open) opened.current = written(panelRef.current);
+  }, [open, round]);
+
+  // Once written, what is on screen is no longer unsaved. And when the
+  // form is kept for another, its button has gone back to the first step,
+  // so the confirmation is said aloud.
+  const wanted = useEffectEvent(() => {
+    if (more && state.message) toast(state.message);
+  });
+  useEffect(() => {
+    if (!state.message || state.error) return;
+    opened.current = written(panelRef.current);
+    wanted();
+  }, [state]);
 
   // Close once the write lands. The button says "Saved" first (see `Submit`), and the form closes a
   // beat later, so the confirmation is seen where the press was made
@@ -242,6 +289,13 @@ function Editor({
   const [seen, setSeen] = useState(state);
   if (state !== seen) {
     setSeen(state);
+    // Written, and another is wanted; or a form that stays open to show
+    // its link: either way the fields start over.
+    if (state.message && !state.error && (more || (!closeOnSuccess && state.link))) {
+      setRound((r) => r + 1);
+      setStep(0);
+      setReached(0);
+    }
     const culprit = Object.keys(state.fieldErrors ?? {})[0];
     if (culprit && steps) {
       const owner = steps.findIndex((s) => s.fields?.includes(culprit));
@@ -291,6 +345,8 @@ function Editor({
    * browser say what is wrong now that the field is on screen.
    */
   function guard(event: React.FormEvent<HTMLFormElement>) {
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    setMore(submitter?.dataset.again !== undefined);
     if (!stepped) return;
     const bad = controls().find((el) => !el.checkValidity());
     if (!bad) return;
@@ -362,6 +418,9 @@ function Editor({
             action={formAction}
             noValidate={stepped}
             onSubmit={guard}
+            // React empties a form once its action has run, whether or not
+            // the write was accepted. A refused one keeps what was typed.
+            onReset={(event) => event.preventDefault()}
             onKeyDown={onKeyDown}
             className={wide ? "modal-panel modal-wide" : "modal-panel"}
             style={{ ["--step-tone" as string]: stepTone }}
@@ -391,7 +450,7 @@ function Editor({
               <Stepper steps={steps!} current={step} reached={reached} onJump={go} />
             )}
 
-            <div className="modal-body space-y-4" ref={bodyRef}>
+            <div className="modal-body space-y-4" ref={bodyRef} key={round}>
               {state.error && <Notice kind="error">{state.error}</Notice>}
               {state.link && <LinkResult message={state.message ?? ""} link={state.link} />}
 
@@ -427,9 +486,15 @@ function Editor({
                 <Submit full={false} state={state} doneLabel={doneWord(submit)} tone={danger ? "danger" : "primary"}>{submit}</Submit>
               )}
 
+              {again && !(stepped && step < last) && (
+                <button type="submit" data-again="" className="btn btn-quiet">
+                  {again}
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={close}
+                onClick={() => close(true)}
                 className="btn text-ink-3 transition-colors hover:text-ink"
               >
                 Cancel
@@ -444,8 +509,30 @@ function Editor({
           </form>
         </div>
       )}
+      {/* A sibling of the scrim, not inside it: its clicks travel up the
+          React tree, and the scrim reads a click as "close". */}
+      <ConfirmDialog
+        open={open && asking}
+        title="Discard what you typed?"
+        detail="Nothing has been saved."
+        confirmLabel="Discard"
+        tone="danger"
+        onCancel={() => setAsking(false)}
+        onConfirm={() => {
+          setAsking(false);
+          close(true);
+        }}
+      />
     </div>
   );
+}
+
+/** What a form would post right now, as one string to compare. */
+function written(form: HTMLFormElement | null): string {
+  if (!form) return "";
+  return [...new FormData(form)]
+    .map(([name, value]) => `${name}=${typeof value === "string" ? value : value.name}`)
+    .join("&");
 }
 
 /**
@@ -740,10 +827,8 @@ export function ChurchEditor({
               <DateField label="Founded" name="founded_date"
                          defaultValue={church.founded_date ?? ""} startYear={1980} />
               <Wide>
-                <Field label="Logo" name="logo_url" defaultValue={church.logo_url ?? ""}
-                       example="https://gracechapel.org/logo.png"
-                       icon={<ImageIcon className="h-full w-full" />}
-                       hint="A square image reads best. Left empty, the church code stands in." />
+                <ImageField label="Logo" name="logo_url" defaultValue={church.logo_url ?? ""}
+                            hint="A square image reads best. Left empty, the church code stands in." />
               </Wide>
             </Row>
           ),
@@ -791,12 +876,8 @@ export function ChurchEditor({
           fields: ["timezone", "currency"],
           render: () => (
             <Row>
-              <Field label="Timezone" name="timezone" required defaultValue={church.timezone}
-                     example="Africa/Accra" icon={<Clock className="h-full w-full" />}
-                     hint="An IANA name." />
-              <Field label="Currency" name="currency" required defaultValue={church.currency}
-                     example="GHS" icon={<Wallet className="h-full w-full" />}
-                     hint="Three letters." />
+              <TimezoneField defaultValue={church.timezone} />
+              <CurrencyField defaultValue={church.currency} />
             </Row>
           ),
         },
@@ -820,9 +901,12 @@ export function ChurchEditor({
 export function BranchEditor({
   action,
   branch,
+  near,
 }: {
   action: Action;
   branch?: Branch;
+  /** Another of the church's branches, so the map opens in the right town. */
+  near?: Spot;
 }) {
   return (
     <Editor
@@ -857,7 +941,7 @@ export function BranchEditor({
         },
         {
           title: "Place",
-          note: "Coordinates are optional, but they are what puts this branch on the dashboard map.",
+          note: "A pin is optional, but it is what puts this branch on the map and gives members directions.",
           fields: ["location", "address", "latitude", "longitude"],
           render: () => (
             <Row>
@@ -865,12 +949,9 @@ export function BranchEditor({
                      example="Adenta" icon={<MapPin className="h-full w-full" />} />
               <Field label="Address" name="address" defaultValue={branch?.address ?? ""}
                      example="12 Oxford St" icon={<MapPin className="h-full w-full" />} />
-              <Field label="Latitude" name="latitude" inputMode="numeric"
-                     example="5.7060" icon={<Navigation className="h-full w-full" />}
-                     defaultValue={branch?.latitude != null ? String(branch.latitude) : ""} />
-              <Field label="Longitude" name="longitude" inputMode="numeric"
-                     example="-0.1660" icon={<Navigation className="h-full w-full" />}
-                     defaultValue={branch?.longitude != null ? String(branch.longitude) : ""} />
+              <Wide>
+                <PlaceField latitude={branch?.latitude} longitude={branch?.longitude} near={near} />
+              </Wide>
             </Row>
           ),
         },
@@ -986,9 +1067,10 @@ export function CellEditor({
           fields: ["meeting_day", "meeting_time", "meeting_frequency", "host_location"],
           render: () => (
             <Row>
-              <Select label="Meets on" name="meeting_day" options={DAYS}
-                      icon={<CalendarDays className="h-full w-full" />}
-                      defaultValue={cell?.meeting_day ?? ""} placeholder="Meets on · e.g. Tuesday" />
+              <Wide>
+                <DayField label="Meets on" name="meeting_day"
+                          defaultValue={cell?.meeting_day ?? ""} />
+              </Wide>
               <TimeField label="Time" name="meeting_time"
                          defaultValue={cell?.meeting_time ?? ""} />
               <Select label="How often" name="meeting_frequency" options={FREQUENCIES}
@@ -1149,10 +1231,9 @@ export function SelfEditor({ action, person }: { action: Action; person: Person 
                       defaultValue={person.marital_status ?? ""}
                       placeholder="Marital status · optional" />
               <Wide>
-                <Field label="Photo" name="avatar_url" defaultValue={person.avatar_url ?? ""}
-                       example="https://…/you.jpg"
-                       icon={<ImageIcon className="h-full w-full" />}
-                       hint="A square image reads best. Left empty, your initial stands in." />
+                <ImageField label="Photo" name="avatar_url" round
+                            defaultValue={person.avatar_url ?? ""}
+                            hint="Left empty, your initial stands in." />
               </Wide>
             </Row>
           ),
@@ -1718,21 +1799,25 @@ export function NoticeEditor({
               icon={<AlertTriangle className="h-full w-full" />}
             />
             <Select
-              label="Pin it"
+              label="Place in the list"
               name="is_pinned"
               required
               defaultValue="false"
               icon={<Pin className="h-full w-full" />}
               options={[
-                { value: "false", label: "No — list it by date" },
-                { value: "true", label: "Yes — hold it at the top" },
+                { value: "false", label: "By date" },
+                { value: "true", label: "Held at the top" },
               ]}
             />
             <Wide>
               <DateField
                 label="Expires"
                 name="expires_at"
-                hint="Leave blank and it stays until you take it down."
+                quick={[
+                  { label: "Never", after: null },
+                  { label: "In a week", after: { days: 7 } },
+                  { label: "In a month", after: { months: 1 } },
+                ]}
               />
             </Wide>
           </Fieldset>
@@ -1800,7 +1885,7 @@ export function EventEditor({
       steps={[
         {
           title: "What",
-          fields: ["title", "event_type", "is_all_day"],
+          fields: ["title", "event_type"],
           render: (state) => (
             <Row>
               {event && (
@@ -1819,30 +1904,20 @@ export function EventEditor({
               </Wide>
               <Select label="Kind" name="event_type" required options={EVENT_TYPES}
                       defaultValue={event?.event_type ?? "service"} icon={<Tag className="h-full w-full" />} />
-              <Select label="All day" name="is_all_day" required defaultValue={yesNo(event?.is_all_day ?? undefined, false)}
-                      icon={<Clock className="h-full w-full" />}
-                      options={[
-                        { value: "false", label: "No — it has a time" },
-                        { value: "true", label: "Yes — runs all day" },
-                      ]} />
             </Row>
           ),
         },
         {
           title: "When",
-          note: "Leave the end blank for a single-session event.",
-          fields: ["start_date", "end_date"],
+          fields: ["start_date", "end_date", "is_all_day", "recurrence_rule"],
           render: (state) => (
-            <Row>
-              <Wide>
-                <DateTimeField label="Starts" name="start_date" required
-                               defaultValue={event?.start_date ?? (day ? `${day.date}T09:00` : "")}
-                               error={state.fieldErrors?.start_date} />
-              </Wide>
-              <Wide>
-                <DateTimeField label="Ends" name="end_date" defaultValue={event?.end_date ?? ""} />
-              </Wide>
-            </Row>
+            <EventWhen
+              start={event?.start_date ?? (day ? `${day.date}T09:00` : "")}
+              end={event?.end_date ?? ""}
+              allDay={event?.is_all_day ?? false}
+              rule={event?.recurrence_rule ?? ""}
+              error={state.fieldErrors?.start_date}
+            />
           ),
         },
         {
@@ -1874,8 +1949,8 @@ export function EventEditor({
                       defaultValue={yesNo(event?.registration_required ?? undefined, false)}
                       icon={<Users className="h-full w-full" />}
                       options={[
-                        { value: "false", label: "Open — just turn up" },
-                        { value: "true", label: "Required — people must confirm" },
+                        { value: "false", label: "Just turn up" },
+                        { value: "true", label: "Must sign up" },
                       ]} />
               <Field label="Capacity" name="max_attendees" type="number" inputMode="numeric"
                      defaultValue={event?.max_attendees != null ? String(event.max_attendees) : ""}
@@ -1955,14 +2030,10 @@ export function DepartmentEditor({
                   placeholder="Branch · leave empty for church-wide"
                   hint="Only if this team belongs to one site." />
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            <Select label="Meets on" name="meeting_day" options={DAYS}
-                    icon={<CalendarDays className="h-full w-full" />}
-                    defaultValue={department?.meeting_day ?? ""}
-                    placeholder="Meets on · optional" />
-            <TimeField label="Time" name="meeting_time"
-                       defaultValue={department?.meeting_time ?? ""} />
-          </div>
+          <DayField label="Meets on" name="meeting_day"
+                    defaultValue={department?.meeting_day ?? ""} />
+          <TimeField label="Time" name="meeting_time"
+                     defaultValue={department?.meeting_time ?? ""} />
 
           <Select label="Status" name="is_active" required
                   icon={<ToggleLeft className="h-full w-full" />}
@@ -2075,6 +2146,7 @@ export function GiftEditor({
   return (
     <Editor
       label="Record a gift"
+      again="Save and add another"
       icon={<Wallet className="h-3.5 w-3.5" aria-hidden />}
       submit="Record it"
       context="What was counted, and who gave it. Online giving writes its own rows — this is the plate, the transfer and the envelope."
@@ -2089,7 +2161,7 @@ export function GiftEditor({
             <Row>
               <input type="hidden" name="currency" value={currency} />
               <Field label={`Amount (${currency})`} name="amount" required
-                     inputMode="numeric" example="50.00"
+                     inputMode="decimal" example="50.00"
                      error={state.fieldErrors?.amount}
                      icon={<Wallet className="h-full w-full" />} />
               <Select label="What for" name="donation_type" required options={GIFT_TYPES}
@@ -2337,10 +2409,13 @@ export function CheckupEditor({
   action,
   memberId,
   name,
+  today,
 }: {
   action: Action;
   memberId: string;
   name: string;
+  /** Resolved on the server, like the gift form's. */
+  today: string;
 }) {
   return (
     <Editor
@@ -2354,7 +2429,7 @@ export function CheckupEditor({
       {() => (
         <div className="space-y-4">
           <input type="hidden" name="member_id" value={memberId} />
-          <DateField label="When" name="checkup_date" required />
+          <DateField label="When" name="checkup_date" required defaultValue={today} />
           <Select label="How it went" name="status" required defaultValue="reached"
                   icon={<Check className="h-full w-full" />}
                   options={[
@@ -2422,8 +2497,8 @@ export function CheckInOpenEditor({
           <Select label="Tell members" name="announce" required defaultValue="true"
                   icon={<Megaphone className="h-full w-full" />}
                   options={[
-                    { value: "true", label: "Yes — notify them it is open" },
-                    { value: "false", label: "No, keep it quiet" },
+                    { value: "true", label: "Notify them" },
+                    { value: "false", label: "Keep it quiet" },
                   ]} />
         </div>
       )}
@@ -2466,9 +2541,7 @@ export function AskQuestionEditor({
                  placeholder="Question · e.g. Which point spoke to you?"
                  error={state.fieldErrors?.question}
                  icon={<Hash className="h-full w-full" />} />
-          <Area label="Answers" name="options" rows={4} required
-                placeholder={"One answer per line, two to six\nGrace\nFaith\nHope"}
-                error={state.fieldErrors?.options} />
+          <AnswerRows name="options" error={state.fieldErrors?.options} />
         </div>
       )}
     </Editor>
@@ -2483,18 +2556,34 @@ export function AskQuestionEditor({
  */
 export function CheckInBox({ action }: { action: Action }) {
   const [state, formAction] = useActionState(action, EMPTY);
+  const [boxes, setBoxes] = useState<string[]>(() => Array(6).fill(""));
+  const posted = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (state.message) toast(state.message);
   }, [state]);
   return (
-    <form action={formAction} className="flex flex-wrap items-start gap-2">
-      <div className="min-w-[12rem] flex-1">
-        <Field label="Code" name="code" required autoComplete="off"
-               placeholder="Code shown at church · e.g. K7M2QX"
-               error={state.fieldErrors?.code}
-               icon={<Hash className="h-full w-full" />} />
+    <form action={formAction} className="flex flex-wrap items-center gap-2">
+      <input ref={posted} type="hidden" name="code" value={boxes.join("")} readOnly />
+      <div className="w-full max-w-[21rem]">
+        <OtpInput
+          letters
+          label="Code shown at church"
+          digits={boxes}
+          onChange={setBoxes}
+          invalid={Boolean(state.fieldErrors?.code)}
+          // The sixth character is the whole act: no button to find.
+          onComplete={(all) => {
+            const field = posted.current;
+            if (!field) return;
+            field.value = all.join("");
+            field.form?.requestSubmit();
+          }}
+        />
       </div>
       <Submit full={false} state={state} doneLabel="Checked in" failLabel="Try again" className="h-11 px-5">Check in</Submit>
+      {state.fieldErrors?.code && (
+        <p className="w-full text-[12px]" style={{ color: "var(--ruby)" }}>{state.fieldErrors.code}</p>
+      )}
     </form>
   );
 }
@@ -2532,15 +2621,15 @@ export function ReminderControl({
       <form action={formAction} className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="event_id" value={eventId} />
         {startsAt && <input type="hidden" name="starts_at" value={startsAt} />}
-        <div className="min-w-[12rem]">
-          <Select label="How long before" name="minutes_before" required defaultValue="60"
+        <div className="w-full">
+          <Select label="Remind me this long before" name="minutes_before" required defaultValue="60"
                   icon={<Clock className="h-full w-full" />}
                   options={[
-                    { value: "30", label: "30 minutes before" },
-                    { value: "60", label: "1 hour before" },
-                    { value: "180", label: "3 hours before" },
-                    { value: "1440", label: "1 day before" },
-                    { value: "2880", label: "2 days before" },
+                    { value: "30", label: "30 min" },
+                    { value: "60", label: "1 hour" },
+                    { value: "180", label: "3 hours" },
+                    { value: "1440", label: "1 day" },
+                    { value: "2880", label: "2 days" },
                   ]} />
         </div>
         <Submit full={false} state={state} doneLabel="Reminder set" className="h-11 px-5">{current ? "Change reminder" : "Remind me"}</Submit>

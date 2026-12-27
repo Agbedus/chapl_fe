@@ -2,6 +2,7 @@ import { canWrite } from "@/lib/access";
 import Link from "next/link";
 import { Search, FileUp, UserPlus } from "lucide-react";
 
+import { LiveSearch } from "@/components/ui/live-search";
 import { Sparkline } from "@/components/charts";
 import { DataTable, type TableColumn, type TableRow } from "@/components/data-table";
 import { Action, Page, PageHead, Panel, StatCard } from "@/components/panels";
@@ -215,7 +216,7 @@ export default async function PeoplePage({
         lede={`Page ${page} of ${pages} · click a name to open the record`}
         accent="var(--cobalt)"
         aside={
-          <form action="/app/people" className="flex items-center gap-2">
+          <LiveSearch action="/app/people" className="flex items-center gap-2">
             <span className="relative">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-3"
@@ -233,13 +234,12 @@ export default async function PeoplePage({
                            focus:ring-2 focus:ring-[var(--accent)]"
               />
             </span>
-            <button type="submit" className="btn btn-quiet btn-sm">Search</button>
             {q && (
               <Link href="/app/people" className="btn btn-sm text-ink-3 hover:text-ink">
                 Clear
               </Link>
             )}
-          </form>
+          </LiveSearch>
         }
       >
         <DataTable

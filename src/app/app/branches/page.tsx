@@ -62,6 +62,8 @@ export default async function BranchesPage() {
     : [];
 
   const canWrite = canWriteResource(me, "branch");
+  const pinned = list.data.items.find((b) => b.latitude != null && b.longitude != null);
+  const near = pinned && { latitude: pinned.latitude!, longitude: pinned.longitude! };
   const isSuper = me.assignments.some((a) => a.role === "super_admin");
 
   const columns: TableColumn[] = [
@@ -156,7 +158,7 @@ export default async function BranchesPage() {
         ...(canWrite || isSuper
           ? [
               <span key="actions" className="flex items-center justify-end gap-1.5">
-                {canWrite && <BranchEditor action={saveBranch} branch={r} />}
+                {canWrite && <BranchEditor near={near} action={saveBranch} branch={r} />}
                 {isSuper && (
                   <ActionButton
                     action={deleteRecord}
@@ -177,7 +179,7 @@ export default async function BranchesPage() {
       <PageHead
         eyebrow="Structure"
         title="Branches"
-        action={canWrite && churchId ? <BranchEditor action={saveBranch} /> : undefined}
+        action={canWrite && churchId ? <BranchEditor near={near} action={saveBranch} /> : undefined}
       />
 
       <section className="stat-row">
@@ -290,7 +292,7 @@ export default async function BranchesPage() {
           action={saveBranch}
           canEdit={canWrite}
           empty="No branches yet. Add the first one before adding people."
-          emptyAction={canWrite && churchId ? <BranchEditor action={saveBranch} /> : undefined}
+          emptyAction={canWrite && churchId ? <BranchEditor near={near} action={saveBranch} /> : undefined}
           footer={[
             `${rows.length} sites`,
             "",

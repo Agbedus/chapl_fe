@@ -181,3 +181,43 @@ export function MeetingTimes({
     </div>
   );
 }
+
+/**
+ * The one day a cell or a team meets on: the same seven days, one of
+ * them lit. Pressing the lit one again leaves it unsettled.
+ */
+export function DayField({
+  label,
+  name,
+  defaultValue = "",
+}: {
+  label: string;
+  name: string;
+  /** The API's spelling: "tuesday". */
+  defaultValue?: string;
+}) {
+  const [value, setValue] = useState(defaultValue);
+  return (
+    <div className="gather" role="group" aria-label={label}>
+      <input type="hidden" name={name} value={value} />
+      <p className="gather-label">{label}</p>
+      <div className="gather-days">
+        {WEEK.map((day) => {
+          const full = DAY_NAME[day].toLowerCase();
+          return (
+            <button
+              key={day}
+              type="button"
+              className="gather-day"
+              aria-pressed={value === full}
+              aria-label={DAY_NAME[day]}
+              onClick={() => setValue(value === full ? "" : full)}
+            >
+              {day}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check, CheckCheck, HandHeart, Lock, Phone, Search, X } from "lucide-react";
 
 import { raiseCareRequest, respondToCare } from "@/app/actions/manage";
+import { LiveSearch } from "@/components/ui/live-search";
 import { WhatsAppIcon } from "@/components/contact";
 import { ActionButton, CareRequestEditor } from "@/components/editors";
 import { Empty, Page, PageHead } from "@/components/panels";
@@ -194,7 +195,7 @@ export default async function CarePage({
             ))}
           </nav>
 
-          <form action="/app/care" method="get" className="care-search" role="search">
+          <LiveSearch action="/app/care" className="care-search">
             {filters.show !== "active" && <input type="hidden" name="show" value={filters.show} />}
             {filters.kind && <input type="hidden" name="kind" value={filters.kind} />}
             {filters.urgency && <input type="hidden" name="urgency" value={filters.urgency} />}
@@ -207,7 +208,7 @@ export default async function CarePage({
               placeholder="Search names and requests"
               aria-label="Search names and requests"
             />
-          </form>
+          </LiveSearch>
         </div>
 
         <div className="care-chips">

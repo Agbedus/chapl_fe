@@ -4,6 +4,7 @@ import { useActionState } from "react";
 
 import type { FormState } from "@/app/actions/auth";
 import { Field, Notice, Submit } from "@/components/ui/form";
+import { CurrencyField, TimezoneField } from "@/components/ui/zone-fields";
 
 export function NewChurchForm({
   action,
@@ -13,7 +14,7 @@ export function NewChurchForm({
   const [state, formAction] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form action={formAction} onReset={(event) => event.preventDefault()} className="space-y-5">
       {state.error && <Notice kind="error">{state.error}</Notice>}
 
       <Field
@@ -38,8 +39,8 @@ export function NewChurchForm({
       />
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Timezone" name="timezone" defaultValue="Africa/Accra" />
-        <Field label="Currency" name="currency" defaultValue="GHS" hint="Three-letter code" />
+        <TimezoneField />
+        <CurrencyField />
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">

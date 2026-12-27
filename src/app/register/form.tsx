@@ -18,7 +18,7 @@ export function RegisterForm({
   const [state, formAction] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} onReset={(event) => event.preventDefault()} className="space-y-4">
       {state.error && <Notice kind="error">{state.error}</Notice>}
 
       <Field label="Full name" name="full_name" required autoComplete="name" autoFocus />

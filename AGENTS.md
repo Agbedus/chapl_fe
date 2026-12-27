@@ -575,7 +575,7 @@ Firefox amount to a text box wanting a format nobody guesses right.
 | --- | --- | --- |
 | `DateField` | `type="date"` | A month stepper made *date of birth* unusable — opening on this month asks a seventy-year-old to press "previous" 840 times. It carries a 110-year select, and `startYear` points it the right way first. |
 | `TimeField` | `type="time"` | A clock face (`ui/clock.tsx`): hour, then minutes in fives (the face turns by itself), am or pm. Three presses. Arrows move and choose on the face. |
-| `DateTimeField` | `type="datetime-local"` | Event start and end. Two controls, one shadow input, writing the `YYYY-MM-DDTHH:MM` the API already wanted. |
+| `EventWhen` | `type="datetime-local"` | An event's timing (`ui/event-when.tsx`): has a time or all day (which drops the times), start, end with 1–3 hour shortcuts, and how it repeats, worded from the day chosen. A stored rule it does not offer is kept as it is. |
 | `ComboField` | `<select>` past ~12 options | Cells (81) and notice/event audiences (88). A select that long is a scroll, not a choice. Search, arrow keys, Enter. |
 | `SelectField` / `Listbox` | every other `<select>` | The product's own dropdown, so no grey OS menu lands on a page with its own type and palette. `Select` renders it (and a "None" first when not required); `size="sm"` for a filter, `submitOnChange` for a GET filter form, `form=` for a table row's out-of-form input, and the controlled `Listbox` with `variant="ghost"` for the date picker's month and year. A real listbox: arrows, Home/End, type-ahead, Enter/Space, Escape/Tab. `grep '<select'` should find only comments. |
 
@@ -591,7 +591,7 @@ Three rules hold across all of them:
   rendered — `display: none` bars it again.
 - **`DateShell` and `TimeShell` are the controlled cores**; `DateField`
   and `TimeField` are those plus state and the shadow input.
-  `DateTimeField` composes the shells directly — two inputs fighting
+  `EventWhen` composes the shells directly — two inputs fighting
   over one `name` was the bug that forced the split.
 - **They post through `Popover`** (`ui/popover.tsx`), which portals to
   the body. Every one of these opens inside `.modal-body`, which scrolls
@@ -642,6 +642,42 @@ a draft by editing it notifies its audience, unsent reminders follow a
 new time, name or place (`reminders.follow`), and deleting removes
 sign-ups and reminders first (`EventService`), because the tenant foreign
 key beside their cascading one refuses the delete.
+
+## Inputs that answer themselves
+
+The product's rule for a field is that it should not ask somebody to type
+what they could point at.
+
+- **A short list is a row of buttons** (`Choice`, radios underneath).
+  `Select` does it by itself for two to five fixed answers; records (their
+  values are UUIDs) and longer lists stay menus. One that may be left empty
+  is cleared by pressing the chosen answer again. In a line of fields that
+  has to stay one field tall, use `SelectField`.
+- **One day of the week** is `DayField` (cells, departments); several days
+  with times is `MeetingTimes`.
+- **A place is pointed at** (`ui/place-field.tsx`): tap or drag on the map,
+  "Use where I am" (`Permissions-Policy` allows `geolocation=(self)` for
+  it), or paste a map link or coordinates (`lib/place.ts`; short links
+  cannot be read). The map is behind the maps consent like the others.
+- **A picture is uploaded** (`ui/image-field.tsx`): shrunk to 512px in the
+  browser and posted as a `data:` URL in the old link field; the API keeps
+  it and returns a link (`services/avatar.py`, `services/logo.py`).
+- **Timezone and currency are searched** (`ui/zone-fields.tsx`), from the
+  browser's lists, drawn after mount so Node and the browser cannot
+  disagree.
+- **A check-in code is six boxes** (`OtpInput letters`) that submit
+  themselves; **poll answers are rows** (`ui/answer-rows.tsx`).
+- **Searches answer while typing** (`ui/live-search.tsx`), and stay plain
+  GET forms underneath.
+
+And for every `Editor`:
+
+- **A refused write keeps what was typed.** React empties a form once its
+  action has run; the form prevents that reset.
+- **Closing by accident asks first**, but only if something would now be
+  posted that was not when it opened (or was last saved).
+- **`again`** adds "Save and add another" (gifts): the fields start over and
+  a toast says it was saved.
 
 ## Long forms
 

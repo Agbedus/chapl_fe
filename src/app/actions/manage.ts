@@ -436,6 +436,7 @@ export async function saveEvent(_prev: FormState, data: FormData): Promise<FormS
     end_date: orNull(data, "end_date"),
     location: orNull(data, "location"),
     is_all_day: str(data, "is_all_day") === "true",
+    recurrence_rule: orNull(data, "recurrence_rule"),
     registration_required: str(data, "registration_required") === "true",
     max_attendees: num(data, "max_attendees"),
     contact_phone: orNull(data, "contact_phone"),
@@ -995,16 +996,16 @@ export async function checkIn(_prev: FormState, data: FormData): Promise<FormSta
 /* the live service                                                    */
 /* ------------------------------------------------------------------ */
 
-/** Put a question to the room: one answer per line, two to six of them. */
+/** Put a question to the room: two to six answers, a field each. */
 export async function askRoom(_prev: FormState, data: FormData): Promise<FormState> {
   const question = str(data, "question");
-  const options = (str(data, "options") ?? "")
-    .split("\n")
-    .map((line) => line.trim())
+  const options = data
+    .getAll("options")
+    .map((value) => String(value).trim())
     .filter(Boolean);
   if (!question) return { error: "Ask something.", fieldErrors: { question: "Required" } };
   if (options.length < 2 || options.length > 6) {
-    return { error: "Give two to six answers, one per line.", fieldErrors: { options: "Two to six" } };
+    return { error: "Give two to six answers.", fieldErrors: { options: "Two to six" } };
   }
   const result = await api(`/attendance/check-in/sessions/${str(data, "session_id")}/prompts`, {
     method: "POST",

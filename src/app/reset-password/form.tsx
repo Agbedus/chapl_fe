@@ -16,7 +16,7 @@ export function ResetForm({
   const [state, formAction] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} onReset={(event) => event.preventDefault()} className="space-y-4">
       <input type="hidden" name="token" value={token} />
       {state.error && <Notice kind="error">{state.error}</Notice>}
 

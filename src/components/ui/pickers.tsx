@@ -112,7 +112,7 @@ function Trigger({
  * ever focuses it is `reportValidity()`, which is exactly when you want
  * the message to appear over this field.
  */
-function Value({
+export function Value({
   name,
   value,
   required,
@@ -173,11 +173,11 @@ function parseISO(value: string): Date | null {
 /**
  * The calendar itself, controlled.
  *
- * Split out so `DateTimeField` can reuse it without a second hidden
+ * Split out so `EventWhen` can reuse it without a second hidden
  * input fighting the first over the same name. `DateField` is this plus
  * the state and the hidden input; nothing else differs.
  */
-function DateShell({
+export function DateShell({
   label,
   value,
   onChange,
@@ -369,6 +369,7 @@ export function DateField({
   error,
   hint,
   startYear,
+  quick,
 }: {
   label: string;
   name: string;
@@ -377,6 +378,8 @@ export function DateField({
   error?: string;
   hint?: string;
   startYear?: number;
+  /** One press for the usual answers, counted from today; `null` clears. */
+  quick?: { label: string; after: { days?: number; months?: number } | null }[];
 }) {
   const [value, setValue] = useState(defaultValue);
   return (
@@ -390,6 +393,23 @@ export function DateField({
         error={error}
         startYear={startYear}
       />
+      {quick && (
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {quick.map((one) => (
+            <button key={one.label} type="button" className="quick"
+                    aria-pressed={one.after === null ? value === "" : undefined}
+                    onClick={() => {
+                      if (!one.after) return setValue("");
+                      const at = new Date();
+                      at.setMonth(at.getMonth() + (one.after.months ?? 0));
+                      at.setDate(at.getDate() + (one.after.days ?? 0));
+                      setValue(iso(at));
+                    }}>
+              {one.label}
+            </button>
+          ))}
+        </div>
+      )}
       <Message error={error} hint={hint} />
     </div>
   );
@@ -431,7 +451,7 @@ function pretty(hhmm: string): string {
 }
 
 /** The clock, controlled. See `DateShell` for why it is split out. */
-function TimeShell({
+export function TimeShell({
   label,
   value,
   onChange,
@@ -667,61 +687,6 @@ export function ComboField({
     </div>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* date and time together                                              */
-/* ------------------------------------------------------------------ */
-
-/**
- * A moment: the day, and the time on it.
- *
- * `<input type="datetime-local">` is the worst of the native controls —
- * Firefox renders a bare text box wanting `YYYY-MM-DDTHH:MM`, and even
- * where it does render a picker the date and time halves get different
- * interaction models. An event start is the most important field on the
- * form and it was the least usable one.
- *
- * Two visible controls, one hidden input. The pair writes the combined
- * `YYYY-MM-DDTHH:MM` the API already expects, so nothing behind this
- * changed — and leaving the time empty is allowed, defaulting to the
- * start of the day, because "Saturday" is a real answer to when a
- * conference is.
- */
-export function DateTimeField({
-  label,
-  name,
-  defaultValue = "",
-  required,
-  error,
-  hint,
-}: {
-  label: string;
-  name: string;
-  defaultValue?: string;
-  required?: boolean;
-  error?: string;
-  hint?: string;
-}) {
-  const [date, setDate] = useState(defaultValue.slice(0, 10));
-  const [clock, setClock] = useState(defaultValue.slice(11, 16));
-
-  // No date means no moment — an orphan time would post "T14:30", which
-  // the API would reject with something unhelpful about parsing.
-  const combined = date ? `${date}T${clock || "00:00"}` : "";
-
-  return (
-    <div className="relative">
-      <Value name={name} value={combined} required={required} />
-      <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-2">
-        <DateShell label={`${label} · date`} value={date} onChange={setDate} error={error} />
-        <TimeShell label={`${label} · time`} value={clock} onChange={setClock} />
-      </div>
-      <Message error={error} hint={hint ?? (required ? undefined : "Optional.")} />
-    </div>
-  );
-}
-
-
 
 /* ------------------------------------------------------------------ */
 /* choose one                                                          */

@@ -236,6 +236,12 @@ export default function PrivacyPage() {
           </Item>
         </dl>
         <p>
+          <B>Where you are</B>, only when an administrator placing a branch presses
+          &ldquo;Use where I am&rdquo; and lets the browser answer. It fills in that branch&rsquo;s
+          position, is kept only if they save it as the branch&rsquo;s, and is not read at any other
+          time.
+        </p>
+        <p>
           We set no advertising, analytics or tracking cookies. If your browser sends Global Privacy
           Control, we treat it as Reject all without asking, and you can still switch either on.
         </p>
