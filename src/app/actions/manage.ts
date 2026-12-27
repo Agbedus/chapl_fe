@@ -435,25 +435,30 @@ export async function saveEvent(_prev: FormState, data: FormData): Promise<FormS
     start_date: start,
     end_date: orNull(data, "end_date"),
     location: orNull(data, "location"),
-    branch_id: kind === "branch" ? target : null,
-    cell_id: kind === "cell" ? target : null,
     is_all_day: str(data, "is_all_day") === "true",
     registration_required: str(data, "registration_required") === "true",
     max_attendees: num(data, "max_attendees"),
     contact_phone: orNull(data, "contact_phone"),
     is_published: str(data, "is_published") !== "false",
   };
+  // An edit that leaves the audience alone does not restate it: an event
+  // held for a cell *and* its branch would otherwise lose the branch.
+  if (!id || str(data, "scope") !== str(data, "scope_was")) {
+    body.branch_id = kind === "branch" ? target : null;
+    body.cell_id = kind === "cell" ? target : null;
+  }
 
   const result = id
-    ? await api(`/events/${id}`, { method: "PATCH", body })
+    ? await api(`/events/${id}`, { method: "PATCH", body, churchId: str(data, "church_id") || undefined })
     : await api("/events/", { method: "POST", body });
 
   if (!result.ok) return fail(result.error);
 
   revalidatePath("/app/events");
+  if (id) revalidatePath(`/app/events/${id}`);
   revalidatePath("/app");
   return {
-    message: id
+    message: id && !(body.is_published && str(data, "was_published") === "false")
       ? `${title} saved.`
       : body.is_published
         ? `${title} published — everyone in scope has been notified.`
@@ -843,6 +848,16 @@ export async function deleteRecord(_prev: FormState, data: FormData): Promise<Fo
   if (!result.ok) return fail(result.error);
   revalidatePath("/app", "layout");
   return { message: "Deleted." };
+}
+
+export async function deleteEvent(_prev: FormState, data: FormData): Promise<FormState> {
+  const result = await api(`/events/${encodeURIComponent(str(data, "id"))}`, {
+    method: "DELETE", churchId: str(data, "church_id") || undefined,
+  });
+  if (!result.ok) return fail(result.error);
+  revalidatePath("/app", "layout");
+  // The page it was pressed on no longer exists.
+  redirect("/app/events");
 }
 
 export async function eventSignup(_prev: FormState, data: FormData): Promise<FormState> {

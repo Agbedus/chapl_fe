@@ -1,8 +1,11 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, CalendarDays, List, GanttChart } from "lucide-react";
+import { ChevronLeft, ChevronRight, CalendarDays, List, GanttChart, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+
+import type { FormState } from "@/app/actions/auth";
+import { EventEditor } from "@/components/editors";
 
 /**
  * The church calendar, three ways.
@@ -87,10 +90,16 @@ function time(value: string): string {
 export function Calendar({
   events,
   today,
+  add,
 }: {
   events: CalendarEvent[];
   /** Passed in rather than read here: the clock belongs to the request. */
   today: string;
+  /** Present for somebody who may add events: pressing a day opens the form. */
+  add?: {
+    action: (state: FormState, data: FormData) => Promise<FormState>;
+    audiences: { value: string; label: string }[];
+  };
 }) {
   const now = new Date(today);
   const [view, setView] = useState<View>("calendar");
@@ -105,6 +114,12 @@ export function Calendar({
   const trail = weeks * 7 - (lead + daysInMonth);
 
   const monthLabel = `${MONTHS[cursor.month]} ${cursor.year}`;
+  const [adding, setAdding] = useState<{ date: string; label: string } | null>(null);
+  const pickDay = (date: Date) =>
+    setAdding({
+      date: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`,
+      label: `${DAYS_LONG[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`,
+    });
 
   // One bucket per day of the visible month, filled once rather than
   // filtering the whole list inside every cell.
@@ -216,6 +231,16 @@ export function Calendar({
         </div>
       </div>
 
+      {add && adding && (
+        <EventEditor
+          key={adding.date}
+          action={add.action}
+          audiences={add.audiences}
+          day={adding}
+          onClosed={() => setAdding(null)}
+        />
+      )}
+
       {/* ---------------- month ---------------- */}
       {view === "calendar" && (
         <div className="table-fill">
@@ -256,24 +281,41 @@ export function Calendar({
               const list = byDay.get(day) ?? [];
               const isToday = sameDay(date, now);
 
+              const label = `${DAYS_LONG[date.getDay()]} ${day} ${MONTHS[cursor.month]}`;
+              const number = (
+                <span
+                  className={`tnum grid h-5 min-w-5 place-items-center rounded-full px-1
+                              text-[10.5px] ${isToday ? "font-bold" : "font-medium"}`}
+                  style={
+                    isToday
+                      ? { background: "var(--accent)", color: "var(--accent-ink)" }
+                      : { color: "var(--ink-3)" }
+                  }
+                >
+                  {day}
+                </span>
+              );
+
               return (
+                // The whole box is the way in for a pointer; the number is
+                // the button a keyboard reaches. Pressing an event goes to
+                // the event instead.
                 <div
                   key={day}
-                  className="min-w-0 overflow-hidden px-1.5 py-1.5"
+                  className={`min-w-0 overflow-hidden px-1.5 py-1.5 ${add ? "cal-day" : ""}`}
                   style={{ background: "var(--paper)" }}
+                  onClick={add ? (e) => {
+                    if (!(e.target as HTMLElement).closest("a, button, li")) pickDay(date);
+                  } : undefined}
                 >
                   <p className="mb-1 flex items-center justify-between">
-                    <span
-                      className={`tnum grid h-5 min-w-5 place-items-center rounded-full px-1
-                                  text-[10.5px] ${isToday ? "font-bold" : "font-medium"}`}
-                      style={
-                        isToday
-                          ? { background: "var(--accent)", color: "var(--accent-ink)" }
-                          : { color: "var(--ink-3)" }
-                      }
-                    >
-                      {day}
-                    </span>
+                    {add ? (
+                      <button type="button" onClick={() => pickDay(date)} className="flex items-center gap-1 rounded-full"
+                              aria-label={`Add an event on ${label}`}>
+                        {number}
+                        <Plus className="cal-plus h-3 w-3" aria-hidden />
+                      </button>
+                    ) : number}
                     {list.length > 2 && (
                       <span className="tnum text-[9.5px] text-ink-3">{list.length}</span>
                     )}

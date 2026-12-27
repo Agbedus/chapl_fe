@@ -574,7 +574,7 @@ Firefox amount to a text box wanting a format nobody guesses right.
 | control | replaces | why it exists |
 | --- | --- | --- |
 | `DateField` | `type="date"` | A month stepper made *date of birth* unusable — opening on this month asks a seventy-year-old to press "previous" 840 times. It carries a 110-year select, and `startYear` points it the right way first. |
-| `TimeField` | `type="time"` | 96 quarter hours, opened onto the current value. A church meets on the quarter and types the same six service times forever. |
+| `TimeField` | `type="time"` | A clock face (`ui/clock.tsx`): hour, then minutes in fives (the face turns by itself), am or pm. Three presses. Arrows move and choose on the face. |
 | `DateTimeField` | `type="datetime-local"` | Event start and end. Two controls, one shadow input, writing the `YYYY-MM-DDTHH:MM` the API already wanted. |
 | `ComboField` | `<select>` past ~12 options | Cells (81) and notice/event audiences (88). A select that long is a scroll, not a choice. Search, arrow keys, Enter. |
 | `SelectField` / `Listbox` | every other `<select>` | The product's own dropdown, so no grey OS menu lands on a page with its own type and palette. `Select` renders it (and a "None" first when not required); `size="sm"` for a filter, `submitOnChange` for a GET filter form, `form=` for a table row's out-of-form input, and the controlled `Listbox` with `variant="ghost"` for the date picker's month and year. A real listbox: arrows, Home/End, type-ahead, Enter/Space, Escape/Tab. `grep '<select'` should find only comments. |
@@ -615,6 +615,33 @@ itself and leaves the calendar open.
 Escape closes **one** thing. The popover's handler calls
 `stopPropagation`, so pressing it with a picker open closes the picker
 and leaves the form — and everything typed into it — alone.
+
+**A branch's service times are picked, and kept as one line of text.**
+`MeetingTimes` (`ui/meeting-times.tsx`) lights weekdays and gives each as
+many times as it has services, off the same clock. It posts
+`service_times` as `Sun 8:00 am, 10:30 am · Wed 6:30 pm`.
+`lib/service-times.ts` reads and writes that line, and the API's
+`app/utils/service_times.py` follows the same rules to tidy what other
+writers send: change the two together. Text that is not days and times
+("first Sunday of the month") is kept and shown as typed. Cells and
+departments hold one meeting day and one time each, and use the clock
+through `TimeField`.
+
+**A day on the calendar is a way to add to it.** For somebody who may
+add events, pressing a day box (or its number, for a keyboard) opens the
+event form centred, dated that day at 9:00 am. It is `EventEditor` with
+`day` and `onClosed`: an `Editor` given `onClosed` has no button, is open
+from the start and hands itself back when it shuts.
+
+**An event is edited and deleted from its own page** (`/app/events/[id]`).
+Edit is `EventEditor` given the whole record, offered to someone whose
+audiences include the event's; an edit that leaves the audience alone
+does not restate `branch_id` or `cell_id`. Delete is the API's narrower
+grant (`canDeleteEvent`: church and super admins). On the API, publishing
+a draft by editing it notifies its audience, unsent reminders follow a
+new time, name or place (`reminders.follow`), and deleting removes
+sign-ups and reminders first (`EventService`), because the tenant foreign
+key beside their cascading one refuses the delete.
 
 ## Long forms
 

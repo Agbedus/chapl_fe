@@ -9,6 +9,7 @@ import { Empty, Page, PageHead } from "@/components/panels";
 import { canWrite } from "@/lib/access";
 import { api } from "@/lib/api";
 import type { Schemas } from "@/lib/generated/api";
+import { clockLabel, DAY_NAME, readPlan, servicesIn, tidyTimes, WEEK } from "@/lib/service-times";
 import { currentChurchId, requireMe } from "@/lib/session";
 
 export const metadata = { title: "Your church — Christli" };
@@ -47,42 +48,10 @@ function monogram(name: string): string {
     .join("");
 }
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
-const FULL_DAY: Record<string, string> = {
-  Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday",
-};
-const DAY_NAMES: Record<string, (typeof DAYS)[number]> = {
-  mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun",
-};
-
-/**
- * "Sun 8:00 & 10:30 · Wed 18:30" → { Sun: ["8:00", "10:30"], Wed: ["18:30"] }.
- *
- * Service times are typed by hand on the branch record, so this reads
- * what it can and gives up quietly: anything it cannot place is shown as
- * the text it was typed as.
- */
-function week(text: string | null | undefined): { days: Map<string, string[]>; services: number } | null {
-  if (!text) return null;
-  const days = new Map<string, string[]>();
-  for (const part of text.split(/\s*[·|;]\s*|\n/)) {
-    const day = part.match(/^\s*(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s*/i);
-    if (!day) return null;
-    const key = DAY_NAMES[day[1].toLowerCase()];
-    const times = part.slice(day[0].length).match(/\d{1,2}[:.]\d{2}\s*(?:am|pm)?|\d{1,2}\s*(?:am|pm)/gi) ?? [];
-    days.set(key, [...(days.get(key) ?? []), ...times.map((t) => t.replace(".", ":").trim())]);
-  }
-  const services = [...days.values()].reduce((sum, t) => sum + Math.max(1, t.length), 0);
-  return days.size ? { days, services } : null;
-}
-
-/** "18:30" → "6:30 pm"; a morning time stays as typed ("8:00" is not "8:00 pm"). */
-function clock(time: string): string {
-  const m = time.match(/^(\d{1,2}):(\d{2})$/);
-  if (!m) return time;
-  const h = Number(m[1]);
-  if (h < 12) return time;
-  return `${h === 12 ? 12 : h - 12}:${m[2]} pm`;
+/** Services a week at a branch; none when its times cannot be read. */
+function servicesOf(text: string | null | undefined): number {
+  const plan = readPlan(text);
+  return plan ? servicesIn(plan) : 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -129,7 +98,7 @@ export default async function AboutChurchPage() {
   );
   const place = [c.city, c.country].filter(Boolean).join(", ");
   const founded = c.founded_date ? new Date(`${c.founded_date}T12:00:00`).getFullYear() : null;
-  const services = branches.reduce((sum, b) => sum + (week(b.service_times)?.services ?? 0), 0);
+  const services = branches.reduce((sum, b) => sum + (servicesOf(b.service_times)), 0);
   const office = directions(c);
   // One branch with a position is enough for a map: a church that meets
   // in one place still wants to be found. With none, whoever can edit
@@ -252,7 +221,7 @@ export default async function AboutChurchPage() {
                   name: b.name,
                   latitude: b.latitude!,
                   longitude: b.longitude!,
-                  times: b.service_times ?? null,
+                  times: tidyTimes(b.service_times),
                   directions: directions(b),
                   mine: b.id === c.my_branch_id,
                 }))}
@@ -280,7 +249,7 @@ export default async function AboutChurchPage() {
 
 function BranchRow({ branch: b, mine }: { branch: Branch; mine: boolean }) {
   const map = directions(b);
-  const plan = week(b.service_times);
+  const plan = readPlan(b.service_times);
   return (
     <li className="church-branch" data-branch={b.id} data-mine={mine ? "" : undefined}>
       <div className="min-w-0">
@@ -300,8 +269,8 @@ function BranchRow({ branch: b, mine }: { branch: Branch; mine: boolean }) {
           // times in a tip (hover, focus or a tap): the strip says which
           // days at a glance, and printing every time beside it said it twice.
           <span className="church-days" role="list" aria-label={`${b.name} meets`}>
-            {DAYS.map((d) => {
-              const times = plan.days.get(d);
+            {WEEK.map((d) => {
+              const times = plan.get(d);
               if (!times) {
                 return (
                   <span key={d} className="church-day" aria-hidden>
@@ -309,7 +278,7 @@ function BranchRow({ branch: b, mine }: { branch: Branch; mine: boolean }) {
                   </span>
                 );
               }
-              const said = times.length ? times.map(clock).join(", ") : "Service";
+              const said = times.length ? times.map(clockLabel).join(", ") : "Service";
               return (
                 <span
                   key={d}
@@ -317,11 +286,11 @@ function BranchRow({ branch: b, mine }: { branch: Branch; mine: boolean }) {
                   data-on=""
                   role="listitem"
                   tabIndex={0}
-                  aria-label={`${FULL_DAY[d]} ${said}`}
+                  aria-label={`${DAY_NAME[d]} ${said}`}
                 >
                   {d[0]}
                   <span className="church-day-tip" aria-hidden>
-                    <span className="font-semibold">{FULL_DAY[d]}</span>
+                    <span className="font-semibold">{DAY_NAME[d]}</span>
                     <span className="tnum">{said}</span>
                   </span>
                 </span>

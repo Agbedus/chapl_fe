@@ -89,6 +89,17 @@ function place(panel: HTMLElement, trigger: HTMLElement | null, fit?: string) {
   const edge = 12;
   panel.style.position = "fixed";
   panel.style.margin = "0";
+  if (!button && vw >= 640) {
+    // Nothing to hang from: centred, a little above the middle.
+    const width = Math.min(PANEL_WIDTH, vw - edge * 2);
+    const top = Math.max(edge, Math.round(vh * 0.08));
+    Object.assign(panel.style, {
+      left: `${Math.round((vw - width) / 2)}px`, right: "auto", top: `${top}px`, bottom: "auto",
+      width: `${width}px`, maxWidth: "none", maxHeight: `${vh - top - edge}px`,
+    });
+    panel.dataset.from = "centre";
+    return;
+  }
   if (!button || vw < 640) {
     Object.assign(panel.style, {
       left: `${edge}px`, right: `${edge}px`, top: `${edge}px`, bottom: "auto",
@@ -128,7 +139,7 @@ function reveal(panel: HTMLElement, reverse: boolean) {
   }
   // As wide as its card, it opens straight down (or up) across that width;
   // otherwise it unfolds from the button's corner.
-  const fitted = panel.dataset.fit != null;
+  const fitted = panel.dataset.fit != null || panel.dataset.from === "centre";
   panel.style.transformOrigin = `${up ? "bottom" : "top"} ${fitted ? "center" : "right"}`;
   // Folded into the button's corner: most of the width and nearly all of
   // the height clipped away, a touch smaller, faded.

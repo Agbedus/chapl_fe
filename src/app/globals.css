@@ -8074,3 +8074,150 @@ body:has(.presenter) .consent {
   gap: 0;
   padding: 1.4rem 1.5rem 1.3rem;
 }
+
+/* ---------------------------------------------------------------
+   The clock face, and the days and times a place meets
+   --------------------------------------------------------------- */
+
+.clock { padding: 0.75rem; display: grid; gap: 0.75rem; justify-items: center; }
+.clock-read {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.clock-part {
+  min-width: 2.4rem;
+  border-radius: 8px;
+  padding: 0.1rem 0.3rem;
+  color: var(--ink-3);
+}
+.clock-part[aria-pressed="true"] { background: var(--sunk); color: var(--ink); }
+.clock-half {
+  display: grid;
+  margin-left: 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0;
+}
+.clock-half button { padding: 0.1rem 0.6rem; color: var(--ink-3); }
+.clock-half button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.clock-face {
+  position: relative;
+  width: 13.5rem;
+  height: 13.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--mist);
+}
+.clock-num {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  translate: -50% -50%;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--ink);
+  transition: background-color 0.15s;
+}
+.clock-num:hover { background: var(--sunk); }
+.clock-num[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.clock-num:focus-visible,
+.clock-part:focus-visible,
+.clock-half button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.clock-hand {
+  position: absolute;
+  left: calc(50% - 0.5px);
+  bottom: 50%;
+  width: 1px;
+  height: 28%;
+  background: var(--accent);
+  transform-origin: bottom center;
+  transition: transform 0.25s var(--ease-out);
+}
+.clock-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .clock-hand { transition: none; }
+}
+
+.gather-label { margin-bottom: 0.4rem; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.gather-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.3rem; }
+.gather-day {
+  height: 2.4rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.gather-day:hover { border-color: var(--line-strong); color: var(--ink); }
+.gather-day[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--violet);
+  color: var(--paper);
+}
+.gather-day:focus-visible,
+.gather-time button:focus-visible,
+.gather-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gather-note { margin-top: 0.5rem; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
+.gather-list { margin-top: 0.6rem; border-top: 1px solid var(--line); }
+.gather-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+.gather-name { width: 5.5rem; flex-shrink: 0; padding-top: 0.35rem; font-size: 12.5px; font-weight: 500; }
+.gather-times { display: flex; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
+.gather-time {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  font-size: 12.5px;
+}
+.gather-time > button:first-child { padding: 0.35rem 0.25rem 0.35rem 0.6rem; border-radius: 8px; }
+.gather-drop { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; color: var(--ink-3); border-radius: 8px; }
+.gather-drop:hover { color: var(--ruby); }
+.gather-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 9px;
+  padding: 0.35rem 0.6rem;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.gather-add:hover { background: var(--sunk); color: var(--ink); }
+@media (pointer: coarse) {
+  .gather-day, .gather-add, .gather-time > button { min-height: 2.75rem; }
+  .gather-drop { width: 2.25rem; }
+  .gather-name { padding-top: 0.75rem; }
+}
+
+/* A day on the calendar that can be pressed to add to it. */
+.cal-day { cursor: pointer; transition: background-color 0.15s; }
+.cal-day:hover { background: var(--mist) !important; }
+.cal-plus { color: var(--ink-3); opacity: 0; transition: opacity 0.15s; }
+.cal-day:hover .cal-plus,
+.cal-day button:focus-visible .cal-plus { opacity: 1; }

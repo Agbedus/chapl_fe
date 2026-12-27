@@ -116,3 +116,13 @@ export function canWrite(me: Me, resource: Resource): boolean {
   if (!allowed) return canRead(me, resource);
   return me.assignments.some((a) => allowed.includes(a.role));
 }
+
+/**
+ * May they delete an event? Writing one and removing one are different
+ * grants: a pastor edits the calendar, only a church admin takes an
+ * event off it.
+ */
+export function canDeleteEvent(me: Me): boolean {
+  if (me.capabilities) return me.capabilities.event?.includes("delete") ?? false;
+  return me.assignments.some((a) => a.role === "super_admin" || a.role === "church_admin");
+}

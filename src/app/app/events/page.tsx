@@ -191,7 +191,11 @@ export default async function EventsPage() {
         title="The calendar"
         accent="var(--violet)"
       >
-        <Calendar events={events} today={today} />
+        <Calendar
+          events={events}
+          today={today}
+          add={canWrite(me, "event") && audiences.length > 0 ? { action: saveEvent, audiences } : undefined}
+        />
       </Panel>
     </Page>
   );

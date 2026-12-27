@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { ClockFace } from "@/components/ui/clock";
 import { cleanPrompt } from "@/components/ui/form";
 import { Popover } from "@/components/ui/popover";
 
@@ -421,17 +422,6 @@ function StepButton({
 /* time                                                                */
 /* ------------------------------------------------------------------ */
 
-/** Every quarter hour. A church meets on the quarter, not at 09:07. */
-function quarterHours(): string[] {
-  const out: string[] = [];
-  for (let h = 0; h < 24; h++) {
-    for (const m of [0, 15, 30, 45]) {
-      out.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
-    }
-  }
-  return out;
-}
-
 function pretty(hhmm: string): string {
   const [h, m] = hhmm.split(":").map(Number);
   if (Number.isNaN(h)) return hhmm;
@@ -440,7 +430,7 @@ function pretty(hhmm: string): string {
   return `${hour}:${String(m).padStart(2, "0")} ${period}`;
 }
 
-/** The time list, controlled. See `DateShell` for why it is split out. */
+/** The clock, controlled. See `DateShell` for why it is split out. */
 function TimeShell({
   label,
   value,
@@ -455,17 +445,6 @@ function TimeShell({
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  const times = useMemo(() => quarterHours(), []);
-
-  // Open onto the current choice rather than at midnight. A list that
-  // always starts at 00:00 makes 18:30 a scroll every single time.
-  useEffect(() => {
-    if (!open) return;
-    const target = list.current?.querySelector<HTMLElement>("[data-selected]")
-      ?? list.current?.querySelector<HTMLElement>('[data-value="09:00"]');
-    target?.scrollIntoView({ block: "center" });
-  }, [open]);
 
   return (
     <div className="relative">
@@ -482,37 +461,21 @@ function TimeShell({
         triggerRef={trigger}
       />
 
-      <Popover open={open} onClose={() => setOpen(false)} anchor={trigger}>
-        <div ref={list} className="max-h-[15rem] overflow-y-auto p-1.5">
-          {times.map((t) => {
-            const on = t === value;
-            return (
-              <button
-                key={t}
-                type="button"
-                data-value={t}
-                data-selected={on ? "" : undefined}
-                onClick={() => {
-                  onChange(t);
-                  setOpen(false);
-                  trigger.current?.focus();
-                }}
-                className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5
-                           text-left text-[12.5px] transition-colors duration-100 hover:bg-sunk"
-                style={on ? { color: "var(--accent)", fontWeight: 600 } : undefined}
-              >
-                {pretty(t)}
-                {on && <Check className="h-3.5 w-3.5" aria-hidden />}
-              </button>
-            );
-          })}
-        </div>
+      <Popover open={open} onClose={() => setOpen(false)} anchor={trigger} width={256}>
+        <ClockFace
+          value={value}
+          onChange={onChange}
+          onDone={() => {
+            setOpen(false);
+            trigger.current?.focus();
+          }}
+        />
       </Popover>
     </div>
   );
 }
 
-/** The time list as a form field. `HH:MM:SS` in, `HH:MM` out. */
+/** The clock as a form field. `HH:MM:SS` in, `HH:MM` out. */
 export function TimeField({
   label,
   name,

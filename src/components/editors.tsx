@@ -35,11 +35,12 @@ import { PasswordField } from "@/components/ui/password";
 import { toast } from "@/components/toaster";
 import { useAnchoredPanel } from "@/components/ui/anchored";
 import { ConfirmDialog } from "@/components/ui/confirm";
+import { MeetingTimes } from "@/components/ui/meeting-times";
 import {
   ComboField, DateField, DateTimeField, TimeField,
 } from "@/components/ui/pickers";
 import type {
-  Branch, Cell, Church, Membership, Person, Role, ScopeType,
+  Branch, Cell, Church, ChurchEvent, Membership, Person, Role, ScopeType,
 } from "@/lib/types";
 import { ROLE_SCOPE } from "@/lib/types";
 
@@ -160,6 +161,7 @@ function Editor({
   steps,
   closeOnSuccess = true,
   danger = false,
+  onClosed,
 }: {
   label: string;
   submit: string;
@@ -176,8 +178,15 @@ function Editor({
   closeOnSuccess?: boolean;
   /** The submit ends something (an account): drawn as the danger button. */
   danger?: boolean;
+  /**
+   * For a form something else opens (a day in the calendar): it has no
+   * button of its own, is open from the start, centred, and says when it
+   * has closed so the opener can let go of it.
+   */
+  onClosed?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const controlled = onClosed !== undefined;
+  const [open, setOpen] = useState(controlled);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLFormElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
@@ -188,7 +197,10 @@ function Editor({
     trigger: triggerRef,
     panel: panelRef,
     scrim: scrimRef,
-    onClosed: () => setOpen(false),
+    onClosed: () => {
+      setOpen(false);
+      onClosed?.();
+    },
   });
   // The close-after-save timer calls the latest `close` without re-subscribing.
   const dismiss = useEffectEvent(() => close());
@@ -311,7 +323,7 @@ function Editor({
 
   return (
     <div>
-      <button
+      {!controlled && <button
         type="button"
         ref={triggerRef}
         onClick={() => {
@@ -327,7 +339,7 @@ function Editor({
           ? <Pencil className="h-3.5 w-3.5" aria-hidden />
           : <Plus className="h-3.5 w-3.5" aria-hidden />)}
         {label}
-      </button>
+      </button>}
 
       {open && (
         /*
@@ -881,14 +893,12 @@ export function BranchEditor({
           title: "Meeting",
           note: "When it gathers, and how many it seats.",
           fields: ["service_times", "capacity"],
-          render: () => (
+          render: (state) => (
             <Row>
               <Wide>
-                <Field label="Service times" name="service_times"
-                       defaultValue={branch?.service_times ?? ""}
-                       icon={<Clock className="h-full w-full" />}
-                       placeholder="Service times · e.g. Sun 7:30 & 10:00 · Wed 18:30"
-                       hint="Free text — write it the way you would put it on the sign." />
+                <MeetingTimes label="Services" name="service_times"
+                              defaultValue={branch?.service_times ?? ""}
+                              error={state.fieldErrors?.service_times} />
               </Wide>
               <Field label="Seats" name="capacity" type="number" inputMode="numeric"
                      example="350" icon={<Users className="h-full w-full" />}
@@ -1757,16 +1767,34 @@ export function EventEditor({
   action,
   audiences,
   event,
+  day,
+  onClosed,
 }: {
   action: Action;
   audiences: Option[];
-  event?: { id: string; title: string };
+  /** The record being edited; every field on the form starts from it. */
+  event?: ChurchEvent;
+  /** A day picked on the calendar: the form opens on it, with no button. */
+  day?: { date: string; label: string };
+  onClosed?: () => void;
 }) {
+  // Who it is for, in the form's own words. The narrowest scope wins,
+  // as it does when the notification is sent.
+  const scope = event?.cell_id
+    ? `cell:${event.cell_id}`
+    : event?.branch_id ? `branch:${event.branch_id}` : "church";
+  const yesNo = (value: boolean | undefined, otherwise: boolean) => String(value ?? otherwise);
+
   return (
     <Editor
       label={event ? "Edit" : "Add an event"}
       submit={event ? "Save" : "Add event"}
-      context="Published events notify everyone in scope. Drafts reach nobody until you publish them."
+      onClosed={onClosed}
+      context={event
+        ? event.is_published
+          ? "Changes show straight away. Nobody is notified again; reminders already set follow a new time."
+          : "This is a draft. Publishing it notifies everyone in scope."
+        : `${day ? `${day.label}. ` : ""}Published events notify everyone in scope. Drafts reach nobody until you publish them.`}
       action={action}
       tone={event ? "var(--sunk)" : "var(--gold)"}
       steps={[
@@ -1775,15 +1803,23 @@ export function EventEditor({
           fields: ["title", "event_type", "is_all_day"],
           render: (state) => (
             <Row>
-              {event && <input type="hidden" name="id" value={event.id} />}
+              {event && (
+                <>
+                  <input type="hidden" name="id" value={event.id} />
+                  <input type="hidden" name="church_id" value={event.church_id} />
+                  <input type="hidden" name="scope_was" value={scope} />
+                  <input type="hidden" name="was_published" value={String(event.is_published)} />
+                </>
+              )}
               <Wide>
                 <Field label="Event title" name="title" required
+                       defaultValue={event?.title ?? ""}
                        error={state.fieldErrors?.title} example="Watchnight service"
                        icon={<CalendarDays className="h-full w-full" />} />
               </Wide>
               <Select label="Kind" name="event_type" required options={EVENT_TYPES}
-                      defaultValue="service" icon={<Tag className="h-full w-full" />} />
-              <Select label="All day" name="is_all_day" required defaultValue="false"
+                      defaultValue={event?.event_type ?? "service"} icon={<Tag className="h-full w-full" />} />
+              <Select label="All day" name="is_all_day" required defaultValue={yesNo(event?.is_all_day ?? undefined, false)}
                       icon={<Clock className="h-full w-full" />}
                       options={[
                         { value: "false", label: "No — it has a time" },
@@ -1798,9 +1834,14 @@ export function EventEditor({
           fields: ["start_date", "end_date"],
           render: (state) => (
             <Row>
-              <DateTimeField label="Starts" name="start_date" required
-                             error={state.fieldErrors?.start_date} />
-              <DateTimeField label="Ends" name="end_date" />
+              <Wide>
+                <DateTimeField label="Starts" name="start_date" required
+                               defaultValue={event?.start_date ?? (day ? `${day.date}T09:00` : "")}
+                               error={state.fieldErrors?.start_date} />
+              </Wide>
+              <Wide>
+                <DateTimeField label="Ends" name="end_date" defaultValue={event?.end_date ?? ""} />
+              </Wide>
             </Row>
           ),
         },
@@ -1811,8 +1852,10 @@ export function EventEditor({
           render: () => (
             <Row>
               <Field label="Location" name="location" example="Central, main hall"
+                     defaultValue={event?.location ?? ""}
                      icon={<MapPin className="h-full w-full" />} />
               <ComboField label="Audience" name="scope" required options={audiences}
+                          defaultValue={event ? scope : ""}
                           icon={<Megaphone className="h-full w-full" />}
                           placeholder="Audience · who this is for" />
             </Row>
@@ -1827,24 +1870,29 @@ export function EventEditor({
           ],
           render: () => (
             <Row>
-              <Select label="Sign-up" name="registration_required" required defaultValue="false"
+              <Select label="Sign-up" name="registration_required" required
+                      defaultValue={yesNo(event?.registration_required ?? undefined, false)}
                       icon={<Users className="h-full w-full" />}
                       options={[
                         { value: "false", label: "Open — just turn up" },
                         { value: "true", label: "Required — people must confirm" },
                       ]} />
               <Field label="Capacity" name="max_attendees" type="number" inputMode="numeric"
+                     defaultValue={event?.max_attendees != null ? String(event.max_attendees) : ""}
                      example="300" icon={<Users className="h-full w-full" />} />
               <Field label="Contact" name="contact_phone" type="tel"
+                     defaultValue={event?.contact_phone ?? ""}
                      example="+233 20 123 4567" icon={<Phone className="h-full w-full" />} />
-              <Select label="Publish" name="is_published" required defaultValue="true"
+              <Select label="Publish" name="is_published" required
+                      defaultValue={yesNo(event?.is_published ?? undefined, true)}
                       icon={<Megaphone className="h-full w-full" />}
                       options={[
-                        { value: "true", label: "Publish and notify" },
-                        { value: "false", label: "Save as a draft" },
+                        { value: "true", label: event?.is_published ? "Published" : "Publish and notify" },
+                        { value: "false", label: event?.is_published ? "Back to a draft" : "Save as a draft" },
                       ]} />
               <Wide>
                 <Area label="Description" name="description" rows={3}
+                      defaultValue={event?.description ?? ""}
                       placeholder="Description · anything people should know before they come · optional" />
               </Wide>
             </Row>
