@@ -427,7 +427,9 @@ export function AppNav({
       </div>
 
       {/* items */}
-      <div ref={listRef} className="relative flex-1 overflow-y-auto px-3 pb-3">
+      {/* Up and down only. Anything wider than the rail (a hidden heading,
+          a hidden name) would let the whole list slide sideways. */}
+      <div ref={listRef} className="relative flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 pb-3">
         {/* Sized to the item itself, so collapsed it is a square around
             the icon rather than a bar with padding trailing off right. */}
         <span
@@ -446,7 +448,7 @@ export function AppNav({
           .map((section) => (
           <div key={section.heading} className="mb-5">
             <p
-              className="eyebrow px-3 pb-2 text-ink-3 transition-opacity duration-200
+              className="eyebrow truncate px-3 pb-2 text-ink-3 transition-opacity duration-200
                          motion-reduce:transition-none"
               style={{ opacity: collapsed ? 0 : 1 }}
             >
@@ -490,6 +492,7 @@ export function AppNav({
                           // Out of the flow when collapsed, so it cannot push
                           // the icon off centre; still the link's name.
                           position: collapsed ? "absolute" : undefined,
+                          insetInline: collapsed ? 0 : undefined,
                           pointerEvents: collapsed ? "none" : undefined,
                         }}
                       >
