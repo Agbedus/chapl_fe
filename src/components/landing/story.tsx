@@ -6,7 +6,7 @@ import { ArrowRight, MessageCircle, Phone } from "lucide-react";
 
 import { DotNumeral, paintNumeral } from "@/components/landing/dot-numeral";
 import { Magnetic } from "@/components/landing/magnetic";
-import { gsap, ScrollTrigger, useGSAP } from "@/components/landing/motion";
+import { gsap, ScrollTrigger, useGSAP, steadyHeight } from "@/components/landing/motion";
 import { stage } from "@/components/landing/stage-state";
 import { Stop, Stopped } from "@/components/landing/stop";
 import { branches, totals } from "@/lib/congregation";
@@ -212,7 +212,7 @@ export function Story() {
 
       const sundayTick = () => {
         if (!sunday) return;
-        const vh = window.innerHeight;
+        const vh = steadyHeight();
         const top = sunday.getBoundingClientRect().top;
         let fill: number;
         if (reduce || !holdable()) {
@@ -300,9 +300,15 @@ export function Story() {
           pushed down by the header's height. */}
       {/* The stage: sticky behind everything in this block and released
           exactly at its end. It sticks inside a layer the height of the
-          story; a negative margin instead let it hang a screen past it. */}
+          story; a negative margin instead let it hang a screen past it.
+
+          No height in the story is `dvh`. A phone's address bar comes and
+          goes as you scroll and `dvh` follows it, so every chapter above
+          you changed height at once and the page jumped by all of them.
+          The chapters are the small screen (`svh`), the stage the large
+          one (`lvh`), and neither moves. */}
       <div className="pointer-events-none absolute inset-0 z-0">
-        <div className="sticky top-0 h-[100dvh] overflow-hidden">
+        <div className="sticky top-0 h-[100lvh] overflow-hidden">
           <DotStage />
           <ol
             ref={rail}
@@ -322,8 +328,8 @@ export function Story() {
       </div>
 
       {/* --- the hero ------------------------------------------------ */}
-      <section id="top" data-hero className="relative z-10 flex min-h-[100dvh] items-start lg:items-center">
-        <div data-hero-copy className="story-gutter mx-auto w-full max-w-6xl px-6 pt-28 pb-16 sm:pt-40 lg:pt-0 lg:pb-0">
+      <section id="top" data-hero className="relative z-10 flex min-h-[100svh] items-start lg:items-center">
+        <div data-hero-copy className="story-gutter mx-auto w-full max-w-6xl px-6 pt-24 pb-16 sm:pt-40 lg:pt-0 lg:pb-0">
           <div className="max-w-[34rem]">
             <p className="hero-hint rise" style={{ animationDelay: "0ms" }}>
               <span className="hero-hint-dot" aria-hidden />
@@ -340,13 +346,13 @@ export function Story() {
               </span>
             </h1>
             <p
-              className="rise mt-5 max-w-[27rem] text-[16px] leading-[1.6] text-ink-2 sm:mt-7 sm:text-[17px]"
+              className="rise mt-4 max-w-[27rem] text-[16px] leading-[1.6] text-ink-2 sm:mt-7 sm:text-[17px]"
               style={{ animationDelay: "140ms" }}
             >
               Set up your church once: branches, cells, giving and care. Run Sunday from the screen at the front,
               and give every member an app of their own.
             </p>
-            <div className="rise mt-7 flex flex-wrap items-center gap-3 sm:mt-9" style={{ animationDelay: "210ms" }}>
+            <div className="rise mt-6 flex flex-wrap items-center gap-3 sm:mt-9" style={{ animationDelay: "210ms" }}>
               <Magnetic>
                 <a href="/register" className="btn btn-primary btn-lg group">
                   Get started
@@ -374,7 +380,7 @@ export function Story() {
             id={chapter.id}
             data-chapter
             className={`relative z-10 flex items-end pb-10 lg:pb-0 ${
-              holds ? "min-h-[190dvh] items-start lg:min-h-[170dvh]" : "min-h-[100dvh] lg:items-center"
+              holds ? "min-h-[190svh] items-start lg:min-h-[170svh]" : "min-h-[100svh] lg:items-center"
             }`}
           >
             <div className={`story-gutter mx-auto w-full max-w-6xl px-6 ${holds ? "self-stretch" : ""}`}>

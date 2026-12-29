@@ -526,13 +526,13 @@ body {
    in story.tsx). The rule under them fills with the room. */
 .story-copy-holds {
   position: sticky;
-  top: 54dvh;
-  margin-top: 54dvh;
+  top: 54svh;
+  margin-top: 54svh;
 }
 @media (min-width: 1024px) {
   .story-copy-holds {
-    top: 50dvh;
-    margin-top: 50dvh;
+    top: 50svh;
+    margin-top: 50svh;
     translate: 0 -50%;
   }
 }
@@ -562,6 +562,9 @@ body {
   border-radius: 999px;
   font-size: 12.5px;
   color: var(--ink-2);
+}
+@media (max-width: 639px) {
+  .hero-hint { margin-bottom: 1.1rem; }
 }
 .hero-hint-dot {
   display: grid;

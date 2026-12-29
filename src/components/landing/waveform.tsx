@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
 import { DotNumeral, paintNumeral } from "@/components/landing/dot-numeral";
-import { gsap, useGSAP } from "@/components/landing/motion";
+import { gsap, useGSAP, steadyHeight } from "@/components/landing/motion";
 
 const COLS = 56;
 /** Deterministic, whole numbers: decoration that at least behaves like sound. */
@@ -51,7 +51,7 @@ export function Waveform({ title, length }: { title: string; length: string }) {
           }
         } else if (!p.touched && !reduce && root.current) {
           const box = root.current.getBoundingClientRect();
-          const vh = window.innerHeight;
+          const vh = steadyHeight();
           const k = Math.min(1, Math.max(0, (vh * 0.85 - box.top) / (box.height + vh * 0.6)));
           p.at = (0.08 + 0.54 * k) * p.total;
         }

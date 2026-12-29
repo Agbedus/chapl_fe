@@ -128,10 +128,12 @@ function rectFor(scene: number, w: number, h: number, heroFloor = 0): Rect {
       : { x: w * 0.43, y: h * 0.1, w: w * 0.5, h: h * 0.8 };
   }
   if (scene === 0) {
-    const below = 76;
-    const least = h * 0.26;
-    const top = Math.min(Math.max(h * 0.5, heroFloor + 20), h - below - least);
-    return { x: w * 0.06, y: top, w: w * 0.88, h: h - below - top };
+    // Always under the words, never behind them. Where a short phone has
+    // no room left for a whole door it keeps its size and runs off the
+    // bottom of the screen: a door half in view, not one under a button.
+    const below = w < 640 ? 28 : 76;
+    const top = Math.max(h * 0.5, heroFloor + 18);
+    return { x: w * 0.06, y: top, w: w * 0.88, h: Math.max(156, h - below - top) };
   }
   return { x: w * 0.05, y: h * 0.1, w: w * 0.9, h: h * 0.39 };
 }
@@ -155,6 +157,7 @@ export default function DotStage() {
   const meetNote = useRef<HTMLSpanElement>(null);
   const live = useRef<HTMLDivElement>(null);
   const nave = useRef<SVGSVGElement>(null);
+  const small = useRef<HTMLDivElement>(null);
   const liveNumeral = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -282,6 +285,9 @@ export default function DotStage() {
     const layout = () => {
       width = el.clientWidth || window.innerWidth;
       height = el.clientHeight || window.innerHeight;
+      // The stage is as tall as a phone's screen ever gets; the scenes are
+      // placed in what shows while its address bar is out.
+      const screen = small.current?.offsetHeight || height;
       renderer.setSize(width, height, false);
       renderer.domElement.style.width = `${width}px`;
       renderer.domElement.style.height = `${height}px`;
@@ -293,18 +299,18 @@ export default function DotStage() {
       // A dot about half its spacing, as the product's own fields draw
       // them: dense enough to read as one thing, open enough to count.
       const floor = width < 900 ? floorOf() : 0;
-      const hero = rectFor(0, width, height, floor);
+      const hero = rectFor(0, width, screen, floor);
       const pitch = Math.sqrt((hero.w * hero.h * 0.36) / n);
       uniforms.uBase.value = Math.min(7.5, Math.max(4.2, pitch * 0.5));
       scenes = [
         doorScene(people, hero, you),
-        oneScene(people, rectFor(1, width, height), you),
-        cellScene(people, rectFor(2, width, height), you),
-        branchScene(people, branches, rectFor(3, width, height), you),
-        branchesScene(people, branches, rectFor(4, width, height)),
-        roomScene(people, rectFor(5, width, height)),
-        pollScene(people, rectFor(6, width, height)),
-        doorScene(people, rectFor(7, width, height), you),
+        oneScene(people, rectFor(1, width, screen), you),
+        cellScene(people, rectFor(2, width, screen), you),
+        branchScene(people, branches, rectFor(3, width, screen), you),
+        branchesScene(people, branches, rectFor(4, width, screen)),
+        roomScene(people, rectFor(5, width, screen)),
+        pollScene(people, rectFor(6, width, screen)),
+        doorScene(people, rectFor(7, width, screen), you),
       ];
       // How far each person is from the one, in each scene, 0..1 (or -1
       // where they are not drawn). A scene change is called in from them.
@@ -694,6 +700,7 @@ export default function DotStage() {
 
   return (
     <div ref={host} className="absolute inset-0" aria-hidden>
+      <div ref={small} className="invisible absolute top-0 h-[100svh] w-0" />
       <svg ref={nave} className="nave" style={{ opacity: 0 }} />
 
       <div ref={focus} className="dot-focus" style={{ opacity: 0 }}>
